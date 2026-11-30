@@ -114,7 +114,7 @@ describe('inputs', () => {
   });
 
   it('options from a command are loaded while the form is open', async () => {
-    let loaded: { options?: string[]; error?: string } | undefined;
+    let loaded: { options?: unknown[]; error?: string } | undefined;
     let id = 0;
     const holder: { engine?: Engine } = {};
     const { engine, calls } = setup(
@@ -131,7 +131,7 @@ describe('inputs', () => {
     );
     holder.engine = engine;
     await engine.click('t');
-    expect(loaded).toEqual({ options: ['main', 'develop'] });
+    expect(loaded).toEqual({ options: [{ value: 'main', label: 'main' }, { value: 'develop', label: 'develop' }] });
     expect(calls).toEqual(['git branch', 'checkout develop']);
     expect(await engine.inputOptions(id, 'B')).toEqual({ error: 'The form is no longer open' });
   });

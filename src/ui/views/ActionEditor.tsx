@@ -349,7 +349,7 @@ export function ActionEditor(props: { value: ActionInput | undefined; onChange: 
     }
   };
 
-  const scope: VarScope = { inputs: [...(action.inputs ?? []).map((i) => i.name), ...(props.scope?.inputs ?? [])], files: props.scope?.files };
+  const scope: VarScope = { inputs: [...(action.inputs ?? []).map((i) => i.name), ...(props.scope?.inputs ?? [])], files: props.scope?.files, items: props.scope?.items };
   const tid = (s: string) => (props.testId ? `${props.testId}-${s}` : undefined);
   const advancedCount = ['shell', 'cwd', 'env', 'timeout', 'notify', 'notifyError', 'confirm', 'terminal', 'admin', 'before', 'parallel', 'after'].filter((k) => (action as Record<string, unknown>)[k] !== undefined).length;
   const text = notifyText(action.notify);

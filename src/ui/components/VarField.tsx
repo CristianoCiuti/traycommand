@@ -1,7 +1,7 @@
 import type { Ref, RefObject } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { KeyRound, Plus, TriangleAlert } from 'lucide-preact';
-import { FILE_VALUES, namesIn, undefinedReason } from '../../shared/varRefs';
+import { FILE_VALUES, ITEM_VALUES, namesIn, undefinedReason } from '../../shared/varRefs';
 import { draft, info, mutate, secretStates, showToast } from '../store';
 import { TextArea } from './ui';
 
@@ -11,6 +11,8 @@ export interface VarScope {
   inputs?: string[];
   /** TC_FILE and the other values of a run started by a folder watch. */
   files?: boolean;
+  /** TC_ITEM and the other values of an entry made by items. */
+  items?: boolean;
 }
 
 interface Chip {
@@ -29,6 +31,7 @@ export function chipsFor(scope: VarScope | undefined, variables: Record<string, 
   const inputs = [...new Set(scope?.inputs ?? [])];
   for (const name of inputs) chips.push({ text: ref(name), label: name, kind: 'input', title: 'Value asked before running' });
   if (scope?.files) for (const v of FILE_VALUES) if (!inputs.includes(v.name)) chips.push({ text: ref(v.name), label: v.name, kind: 'file', title: `${v.hint} (runs started by the folder watch)` });
+  if (scope?.items) for (const v of ITEM_VALUES) if (!inputs.includes(v.name)) chips.push({ text: ref(v.name), label: v.name, kind: 'file', title: `${v.hint} (entries made by the command)` });
   for (const [name, value] of Object.entries(variables)) if (!inputs.includes(name)) chips.push({ text: ref(name), label: name, kind: 'variable', title: value ? `Variable: ${value}` : 'Variable (empty)' });
   for (const name of secrets) if (!inputs.includes(name)) chips.push({ text: ref(name), label: name, kind: 'secret', title: 'Secret: its value is hidden everywhere' });
   chips.push({ text: '${configDir}', label: 'configDir', kind: 'builtin', title: `The folder of the configuration: ${configDir}` });
@@ -49,7 +52,7 @@ export function varProblems(text: string, scope: VarScope | undefined): VarProbl
   if (!config || !text.includes('${')) return [];
   const secrets = config.secrets ?? [];
   const known = new Set([...Object.keys(config.variables), ...secrets]);
-  const locals = [...(scope?.inputs ?? []), ...(scope?.files ? FILE_VALUES.map((v) => v.name) : [])];
+  const locals = [...(scope?.inputs ?? []), ...(scope?.files ? FILE_VALUES.map((v) => v.name) : []), ...(scope?.items ? ITEM_VALUES.map((v) => v.name) : [])];
   const states = secretStates();
   const env = new Set((info.value?.envNames ?? []).map((n) => (info.value?.platform === 'win32' ? n.toUpperCase() : n)));
   const out: VarProblem[] = [];

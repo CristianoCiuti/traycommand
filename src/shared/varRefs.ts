@@ -19,6 +19,13 @@ export const FILE_VALUES: readonly { name: string; hint: string }[] = [
   { name: 'TC_WATCH_DIR', hint: 'The folder watched' },
 ];
 const FILE_NAMES = FILE_VALUES.map((v) => v.name);
+/** The values of an entry made by items (${TC_ITEM}…). */
+export const ITEM_VALUES: readonly { name: string; hint: string }[] = [
+  { name: 'TC_ITEM', hint: 'The value of the entry clicked' },
+  { name: 'TC_ITEM_LABEL', hint: 'Its text' },
+  { name: 'TC_ITEM_FOLDER', hint: 'Its folders' },
+];
+const ITEM_NAMES = ITEM_VALUES.map((v) => v.name);
 
 /** Name of a variable or a secret. */
 export const VARIABLE_NAME = /^[A-Za-z0-9_]+$/;
@@ -111,6 +118,12 @@ export function textFields(config: Config): TextField[] {
     }
     for (const field of ['action', 'offAction', 'rightAction'] as const) {
       action(entry as unknown as Record<string, unknown>, field, `${key}.${field}`, `${ACTION_NAMES[field]} › `, files ? FILE_NAMES : []);
+    }
+    const items = entry.items;
+    if (items) {
+      add(`${key}.items.command`, 'Generated entries › Command', items.command, [], (t) => (items.command = t));
+      if (items.icon !== undefined) add(`${key}.items.icon`, 'Generated entries › Icon', items.icon, ITEM_NAMES, (t) => (items.icon = t));
+      action(items as unknown as Record<string, unknown>, 'action', `${key}.items.action`, 'Generated entries › ', ITEM_NAMES);
     }
     const state = entry.state;
     if (state) {

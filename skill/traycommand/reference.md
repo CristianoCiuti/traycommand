@@ -60,6 +60,7 @@ Do not change settings unless the user explicitly asks. In particular never turn
 | `hotkeyConfirm` | `true` \| `{ "text"?, "button"? }` | Shortcut only: ask first (Enter runs, Esc cancels). Defaults: "Run “<label>”?" / "Run" ("Turn on/off" for toggles); `text` allows `${VAR}`. Default: no confirmation. Clicks, launcher, schedules never ask it. |
 | `schedules` | array of schedule | Automatic runs. |
 | `menu` | array of entries / separators | The menu. |
+| `items` | object | The menu made of the lines of a command instead (see *items* below). |
 
 ## menu entries
 
@@ -119,12 +120,18 @@ Asked in a small keyboard-driven form before the action runs (from a click, the 
 | `default` | string \| number \| boolean | — | Proposed the first time. |
 | `placeholder` | string | — | Hint in the empty field. |
 | `options` | array of string or `{ "value", "label"? }` | — | Choices of a `select`. |
-| `optionsCommand` | string | — | Script whose output lines are the `select` choices (e.g. `git branch --format=%(refname:short)`). |
+| `optionsCommand` | string | — | Script whose output lines are the `select` choices (e.g. `git branch --format=%(refname:short)`); `value<TAB>text`, `---`, `# group title` allowed. |
+| `folders` | string | — | With `optionsCommand`: folder separator in the text (choices grouped by folder). |
+| `search` | boolean | > 10 choices | Search field that filters the choices; Enter runs with the first match. |
 | `optional` | boolean | `false` | Allow empty. |
 | `pattern` | string | — | Regex the whole value must match. |
 | `remember` | boolean | `true` | Propose the last value used. |
 
 A `select` needs `options` or `optionsCommand`.
+
+### items (entries made by a command)
+
+On a menu entry or a tray, instead of `menu`: `"items": { "command", "action", "shell"?, "timeout"? (30), "refresh"? (s ≥ 5, background), "refreshOnOpen"? { "olderThan"? s, "wait"? ms }, "folders"?, "icon"? }`. Each output line is an entry: `value`, `value<TAB>text`, `---` separator, `# text` greyed title. `action` runs with `${TC_ITEM}` (value), `${TC_ITEM_LABEL}` (text), `${TC_ITEM_FOLDER}` (folders), also env vars. `folders: "\\"` → sub menus per folder. `icon` = path template, e.g. `"icons/apps/${TC_ITEM_LABEL}.png"` (missing → no icon). `"inline": true` on the entry puts the entries in the parent menu in its place (not on trays). The command runs at start-up, on save, every `refresh` s; opening the menu never waits unless `refreshOnOpen.wait` (ms). Failure: logged, sub menu says *list not available* (last list kept). An entry with `items` has no `menu`, `action`, `offAction`, `state`. Generated entries appear in the launcher and get the busy badge.
 
 ## schedules (of a tray or entry)
 
@@ -183,7 +190,7 @@ Keys joined by `+`: modifiers `Ctrl`, `Alt`, `Shift`, `Win` (`Super`/`Meta`/`Cmd
 
 ## Checks done by the validator
 
-Unique ids; every ref in `before` / `parallel` / `after` (also `after[].run`) / `enabledWhen` (every id of its groups) exists, and no group of `enabledWhen` is empty; an `after` item has `when` or `exitCodes`, not both, and `exitCodes` has at least one integer; `on` / `off` / `pattern` are valid regexes; `settings.appMenu` is `"own"` or a tray id; shortcuts valid and unique (also against `settings.launcherHotkey`); input names unique per action, `select` with `options` or `optionsCommand`; schedules with exactly one of `cron`/`every`/`startup`/`watch`, valid expression / interval (≥ 5 s) / folder / patterns / settle (≤ 1 h) / time window, something to run; `if` with a check command and valid `on`/`off` regexes; `alert` with a text or choices, at most 4 choices with unique labels, each with exactly one of `run`/`action`, `run` = `"self"` or an existing id (`:on`/`:off`/`:right` allowed), `timeout` between 5 s and 1 day, `default` and `click` = a choice label (`click` with a window style or `hotkeyConfirm` without `hotkey`: warning).
+Unique ids; `items` not together with `menu` / `action` / `offAction` / `state`, `inline` only with `items` and not on trays; every ref in `before` / `parallel` / `after` (also `after[].run`, also in `items.action`) / `enabledWhen` (every id of its groups) exists, and no group of `enabledWhen` is empty; an `after` item has `when` or `exitCodes`, not both, and `exitCodes` has at least one integer; `on` / `off` / `pattern` are valid regexes; `settings.appMenu` is `"own"` or a tray id; shortcuts valid and unique (also against `settings.launcherHotkey`); input names unique per action, `select` with `options` or `optionsCommand`; schedules with exactly one of `cron`/`every`/`startup`/`watch`, valid expression / interval (≥ 5 s) / folder / patterns / settle (≤ 1 h) / time window, something to run; `if` with a check command and valid `on`/`off` regexes; `alert` with a text or choices, at most 4 choices with unique labels, each with exactly one of `run`/`action`, `run` = `"self"` or an existing id (`:on`/`:off`/`:right` allowed), `timeout` between 5 s and 1 day, `default` and `click` = a choice label (`click` with a window style or `hotkeyConfirm` without `hotkey`: warning).
 
 Warnings (the file is valid, but check them): `offAction` without `state`; schedule `values` for unknown inputs; `run: "on"`/`"off"` on an entry without `state`; an alert `default` without `timeout` (never used); a button whose target has no such action (`"b:off"` on an entry without `offAction`); admin actions while `settings.allowAdminCommands` is off; icon files that do not exist.
 

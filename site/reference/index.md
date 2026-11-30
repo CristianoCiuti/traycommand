@@ -100,6 +100,7 @@ Each item of `trays` is one tray icon.
 | `hotkey` | [shortcut](#shortcuts) | Global keyboard shortcut: works like a click from any application. Without an action it opens the launcher on the tray menu. |
 | `schedules` | array of [schedules](#schedules) | Run the tray automatically. |
 | `menu` | array of [menu entries](#menu-entries) and [separators](#separators) | Menu of the tray icon. |
+| `items` | [items](#items) | The menu is made of the lines printed by a command (instead of `menu`). |
 
 ## Menu entries
 
@@ -124,8 +125,28 @@ Same as a tray, except:
 | `hotkey` | [shortcut](#shortcuts) | Global keyboard shortcut (a sub menu without action: opens the launcher on it). |
 | `schedules` | array of [schedules](#schedules) | Run the entry automatically. |
 | `menu` | array | Sub menu. If the entry also has an action, the sub menu starts with **Run** / **Turn off**. |
+| `items` | [items](#items) | Its sub menu is made of the lines printed by a command (instead of `menu`). |
+| `inline` | boolean | With `items`: the entries are shown in the menu around this entry, in its place. |
 
 An entry with neither `action` nor `menu` is shown greyed out (useful as a title).
+
+
+## Items
+
+`items` makes the entries of a sub menu (or of a tray menu) from the lines a command prints. See [entries made by a command](../guide/concepts#entries-made-by-a-command).
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `command` | string | — | **Required.** Prints the entries, one per line: `value` or `value<TAB>text`; `---` a separator; `# text` a greyed out title. |
+| `shell` | [shell](#shell) | `settings.shell` | Shell for the command. |
+| `timeout` | number | `30` | Seconds the command may take. |
+| `refresh` | number ≥ 5 | — | Run it again every this many seconds, in the background (it also runs at start-up and when the configuration is saved). |
+| `refreshOnOpen` | `{ "olderThan"?, "wait"? }` | — | Opening the menu from the tray runs it again if the list is older than `olderThan` seconds (default 0); the menu waits for it at most `wait` ms (default 0: never). |
+| `folders` | string | — | Separator of folders in the text: the entries go into sub menus. |
+| `icon` | string | — | Icon of each entry: a path with `${TC_ITEM_LABEL}`, `${TC_ITEM}`, `${TC_ITEM_FOLDER}`. Missing files: no icon. |
+| `action` | [action](#actions) | — | **Required.** Run on click of an entry, with `${TC_ITEM}` (the value), `${TC_ITEM_LABEL}` (the text), `${TC_ITEM_FOLDER}` (its folders), also as environment variables. |
+
+An entry with `items` has no `menu`, `action`, `offAction` or `state` of its own; `inline` needs `items` and is not for trays.
 
 ## Separators
 
@@ -216,7 +237,9 @@ Values asked before an action runs. See [asking for values](../guide/inputs).
 | `default` | string \| number \| boolean | — | Value proposed the first time. |
 | `placeholder` | string | — | Hint inside an empty field. |
 | `options` | array of strings or `{ "value", "label"? }` | — | Choices of a `select`. |
-| `optionsCommand` | string | — | Script whose output lines are the choices of a `select` (run when the form opens). |
+| `optionsCommand` | string | — | Script whose output lines are the choices of a `select` (run when the form opens): `value` or `value<TAB>text`, `---` a line, `# text` a group title. |
+| `folders` | string | — | With `optionsCommand`: separator of folders in the text; each choice is shown under its folders. |
+| `search` | boolean | more than 10 choices | A search field that filters the choices of a `select` as you type; Enter runs with the first one found. |
 | `optional` | boolean | `false` | Allow an empty value. |
 | `pattern` | string | — | Regular expression the whole value must match. |
 | `remember` | boolean | `true` | Propose the last value used. Passwords are never remembered. |

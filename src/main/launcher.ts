@@ -1,13 +1,13 @@
 import { app, BrowserWindow, dialog, ipcMain, screen, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import path from 'node:path';
-import type { LauncherShow, PromptRequest } from '../shared/api';
+import type { LauncherShow, PromptOption, PromptRequest } from '../shared/api';
 import { launcherOrigin } from './launcherPlace';
 
 export interface LauncherHooks {
   /** Data for the list (built fresh at every opening: the engine is in memory, this is fast). */
   show: (scope?: string) => LauncherShow;
   run: (key: string, alternate: boolean) => { ok: boolean; message?: string; keepOpen?: boolean };
-  options: (promptId: number, name: string) => Promise<{ options?: string[]; error?: string }>;
+  options: (promptId: number, name: string) => Promise<{ options?: PromptOption[]; error?: string }>;
   edit: (key: string) => void;
   /** Where the person last moved the launcher (top-left corner of the window); centred when undefined. */
   position?: () => { x: number; y: number } | undefined;

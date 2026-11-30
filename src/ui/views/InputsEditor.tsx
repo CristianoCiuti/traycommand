@@ -120,9 +120,35 @@ export function InputsEditor(props: { value: Input[] | undefined; onChange: (v: 
                     testId={`input-options-${i}`}
                   />
                 </Field>
-                <Field label="…or choices from a script" hint="Each output line is a choice, e.g. git branch --format=%(refname:short)">
-                  <VarField multiline code rows={3} value={input.optionsCommand ?? ''} placeholder="(none)" onInput={(v) => update(i, { optionsCommand: v || undefined })} />
+                <Field label="…or choices from a script" hint="Each output line is a choice; value<TAB>text to show a different text, --- a line, # text a group title">
+                  <VarField multiline code rows={3} value={input.optionsCommand ?? ''} placeholder="(none)" onInput={(v) => update(i, { optionsCommand: v || undefined })} testId={`input-options-command-${i}`} />
                 </Field>
+              </div>
+            )}
+            {type === 'select' && (
+              <div class="grid2">
+                <Field label="Search field" hint="Filters the choices as you type; Enter runs with the first one found">
+                  <select
+                    class="select"
+                    value={input.search === undefined ? 'auto' : input.search ? 'on' : 'off'}
+                    onChange={(e) => {
+                      const v = (e.currentTarget as HTMLSelectElement).value;
+                      update(i, { search: v === 'auto' ? undefined : v === 'on' });
+                    }}
+                    data-testid={`input-search-${i}`}
+                  >
+                    <option value="auto">With more than 10 choices</option>
+                    <option value="on">Always</option>
+                    <option value="off">Never</option>
+                  </select>
+                </Field>
+                {input.optionsCommand ? (
+                  <Field label="Folder separator" hint="In the text of the script's lines, e.g. \: each choice under its folders">
+                    <input class="input mono" value={input.folders ?? ''} placeholder="(no folders)" onInput={(e) => update(i, { folders: (e.currentTarget as HTMLInputElement).value || undefined })} data-testid={`input-folders-${i}`} />
+                  </Field>
+                ) : (
+                  <div />
+                )}
               </div>
             )}
             <div class="row" style={{ gap: 20 }}>

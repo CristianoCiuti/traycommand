@@ -2,6 +2,11 @@
 
 Full release notes and downloads are on the [GitHub releases page](https://github.com/CristianoCiuti/traycommand/releases).
 
+## 2.17.0 — menus made by a command, choices with a search field
+
+- **Entries made by a command** (`items`): a sub menu, or the menu of a tray, is made of the lines a command prints, all running the same action with the line as `${TC_ITEM}`. Lines can be `value<TAB>text`, `---` (separator) and `# text` (title); `folders` turns a path in the text into sub menus; `icon` gives each entry an icon from a path with `${TC_ITEM_LABEL}`; `"inline": true` puts the entries straight in the menu around them (e.g. favourite apps at the top of a tray menu). The command runs in the background at start-up, when saving and every `refresh` seconds: opening the menu never waits, unless `refreshOnOpen` says so, at most `wait` ms. A list that fails says so in the menu and in the Activity. The entries are in the launcher too, and show *…* and the badge while they run. Editor: **Entries from a command**, with **Test command** and a preview of the list. Docs: [entries made by a command](./guide/concepts#entries-made-by-a-command).
+- **A `select` with a search field**: in the form, typing filters the choices (words in the middle, accents ignored), the arrows move, Enter runs with the one highlighted. Shown with more than 10 choices, or always / never with `search`. With `optionsCommand` the lines can be `value<TAB>text`, `---` and `# group title`, and `folders` groups the choices by folder. Editor: **Search field** and **Folder separator** for a select.
+
 ## 2.16.0 — a badge while it runs
 
 - While an entry runs, with all it runs `before`, `parallel` and `after`, its **icon carries an orange dot** in the bottom-right corner: in the tray (over the icon of ON or of OFF) and on its menu entry. It goes as soon as the last step ends. A long action, such as opening the VDI from the portal, no longer looks as if nothing were happening. The dot is drawn by TrayCommand, sharp at 100 % and 200 %: no icon to add. **Settings → General → Badge while running** (`settings.busyBadge`) turns it off.

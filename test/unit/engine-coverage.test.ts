@@ -84,7 +84,7 @@ describe('input rules', () => {
           expect(await engine.inputOptions(r.id, 'B')).toEqual({ error: 'Timed out' });
           expect(await engine.inputOptions(r.id, 'B')).toEqual({ error: 'spawn failed' });
           expect(await engine.inputOptions(r.id, 'B')).toEqual({ error: 'Exit code 2' });
-          expect(await engine.inputOptions(r.id, 'B')).toEqual({ options: ['a', 'b'] });
+          expect(await engine.inputOptions(r.id, 'B')).toEqual({ options: [{ value: 'a', label: 'a' }, { value: 'b', label: 'b' }] });
           return { B: 'b' };
         },
       },

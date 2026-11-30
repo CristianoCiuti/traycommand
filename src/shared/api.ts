@@ -60,6 +60,9 @@ export interface TestResult {
   on?: boolean;
 }
 
+/** A choice of a "select": its value, the text shown and the group it is under (a title or its folders); or a line between choices. */
+export type PromptOption = { value: string; label: string; group?: string } | { separator: true };
+
 /** One field of the form shown before an action runs. */
 export interface PromptField {
   name: string;
@@ -67,9 +70,11 @@ export interface PromptField {
   type: 'text' | 'password' | 'number' | 'select' | 'checkbox' | 'file' | 'folder';
   value: string;
   placeholder?: string;
-  options?: { value: string; label: string }[];
+  options?: PromptOption[];
   /** Options come from a script: ask them with launcher.options(). */
   dynamic?: boolean;
+  /** A search field filters the choices: true, false, or undefined = only when there are more than 10. */
+  search?: boolean;
   optional?: boolean;
   pattern?: string;
 }
@@ -163,7 +168,7 @@ export interface LauncherApi {
   run(key: string, alternate: boolean): Promise<{ ok: boolean; message?: string }>;
   submit(id: number, values: Record<string, string>): void;
   cancel(id: number, back: boolean): void;
-  options(id: number, name: string): Promise<{ options?: string[]; error?: string }>;
+  options(id: number, name: string): Promise<{ options?: PromptOption[]; error?: string }>;
   pick(type: 'file' | 'folder', current: string): Promise<string | undefined>;
   edit(key: string): void;
   close(): void;

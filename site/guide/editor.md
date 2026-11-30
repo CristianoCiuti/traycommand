@@ -25,6 +25,7 @@ Select a tray to edit it on the right. The header has the icon picker, the label
 | **Keyboard shortcut** | A global [shortcut](./launcher#shortcuts-for-entries): click it and press the keys. |
 | **Schedule** | [Runs at set times](./schedules), at an interval or at startup, with the next run in the card header. |
 | **Menu** / **Sub menu** | The entries of the menu: add **Item**, **Sub menu** or **Separator**; move up/down, hide, duplicate, delete. Click an entry to edit it; breadcrumbs bring you back. |
+| **Entries from a command** | A menu made of the lines a command prints ([items](./concepts#entries-made-by-a-command)): the command, when it runs again, folders, icon of each entry, **In the menu around it**, what each entry runs. **Test command** shows the list as it will be. |
 | **Enabled when** | Follow other toggles: clickable only while they are ON or OFF, all of them (**All (and)**), any of them (**Any (or)**) or groups of both. The result is written in words underneath. |
 
 Each action editor has the **Script** box, the values to [ask before running](./inputs) (**Ask for a value**) and, under the advanced options, shell, working folder, timeout, notification, confirmation text and the text of its button, **Run in a visible terminal**, **Run as administrator**, environment variables, and the composed actions **Run before**, **Run together** and **Run after**.

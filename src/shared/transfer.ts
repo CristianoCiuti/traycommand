@@ -8,6 +8,7 @@ import {
   isSeparator,
   normalizeAction,
   refOf,
+  entryActions,
   enabledIds,
   mapEnabledIds,
   parseConfig,
@@ -327,8 +328,8 @@ export function exportKind(pack: Pack, icons: number): 'zip' | 'json' {
 /** Ids referenced by an entry (actions run before, with, after it; clicks on its notifications; enabledWhen; alert buttons). */
 export function referencedIds(node: Refs, schedules: Schedule[] = node.schedules ?? []): string[] {
   const ids: string[] = [];
-  for (const k of ['action', 'offAction', 'rightAction'] as const) {
-    const a = normalizeAction(node[k]);
+  for (const [, input] of entryActions(node)) {
+    const a = normalizeAction(input);
     for (const when of ['before', 'parallel', 'after'] as const) ids.push(...(a?.[when] ?? []).map((ref) => refOf(ref).split(':')[0]!));
     for (const ref of notifyClicks(a)) ids.push(ref.split(':')[0]!);
   }
@@ -508,7 +509,7 @@ export interface EntryRow {
 }
 
 function runsAsAdmin(node: Node): boolean {
-  return (['action', 'offAction', 'rightAction'] as const).some((k) => normalizeAction((node as Refs)[k])?.admin === true);
+  return entryActions(node as Refs).some(([, input]) => normalizeAction(input)?.admin === true);
 }
 
 export interface HotkeyRow {
@@ -597,8 +598,7 @@ function renameRefs(node: Refs, renames: Map<string, string>) {
     const [id, how] = ref.split(':') as [string, string | undefined];
     return `${renames.get(id) ?? id}${how ? `:${how}` : ''}`;
   };
-  for (const k of ['action', 'offAction', 'rightAction'] as const) {
-    const a = node[k];
+  for (const [, a] of entryActions(node)) {
     if (a === undefined || typeof a === 'string') continue;
     for (const when of ['before', 'parallel'] as const) if (a[when]) a[when] = a[when].map(swap);
     if (a.after) a.after = a.after.map((ref) => (typeof ref === 'string' ? swap(ref) : { ...ref, run: swap(ref.run) }));

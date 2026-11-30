@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import type { Style } from '../shared/config';
 import { applyStyle } from './themes/apply';
 import { LAUNCHER_CSS } from './themes/launcher';
-import type { LauncherItem, LauncherShow, PromptField, PromptRequest } from '../shared/api';
+import type { LauncherItem, LauncherShow, PromptField, PromptOption, PromptRequest } from '../shared/api';
 import { fuzzyMatch } from '../shared/fuzzy';
 import { alertKey, ALERT_ARM_MS, formatCountdown } from '../shared/scheduleForm';
 import { Keys } from './components/keys';
@@ -381,25 +381,40 @@ function validate(field: PromptField, value: string): string | undefined {
   return undefined;
 }
 
+type Choice = Extract<PromptOption, { value: string }>;
+const isChoice = (o: PromptOption): o is Choice => 'value' in o;
+/** Lower case, without accents: "Città" is found by "citta". */
+const fold = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+/** Every word typed is in the text of the choice or of its group. */
+const matches = (o: Choice, words: string[]) => {
+  const hay = fold(`${o.group ?? ''} ${o.label}`);
+  return words.every((w) => hay.includes(w));
+};
+
 function SelectField(props: { field: PromptField; value: string; onChange: (v: string) => void; promptId: number; refocus: () => void; testId: string }) {
   const { field } = props;
-  const [options, setOptions] = useState(field.options ?? []);
+  const [options, setOptions] = useState<PromptOption[]>(field.options ?? []);
   const [loading, setLoading] = useState(!!field.dynamic);
   const [error, setError] = useState<string>();
+  const firstChoice = (list: PromptOption[]) => list.find(isChoice);
   const load = () => {
     setLoading(true);
     setError(undefined);
     void api.options(props.promptId, field.name).then((r) => {
       setLoading(false);
       if (r.error) setError(r.error);
-      const list = (r.options ?? []).map((o) => ({ value: o, label: o }));
+      const list = r.options ?? [];
       setOptions(list);
-      if (list.length && !list.some((o) => o.value === props.value)) props.onChange(list[0]!.value);
+      const first = firstChoice(list);
+      if (first && !list.some((o) => isChoice(o) && o.value === props.value)) props.onChange(first.value);
     });
   };
   useEffect(() => {
     if (field.dynamic) load();
-    else if (options.length && !options.some((o) => o.value === props.value)) props.onChange(options[0]!.value);
+    else {
+      const first = firstChoice(options);
+      if (first && !options.some((o) => isChoice(o) && o.value === props.value)) props.onChange(first.value);
+    }
   }, [props.promptId, field.name]);
   if (loading)
     return (
@@ -407,13 +422,26 @@ function SelectField(props: { field: PromptField; value: string; onChange: (v: s
         <Loader2 size={14} class="spin" /> Loading choices…
       </div>
     );
+  const search = field.search ?? options.filter(isChoice).length > 10;
   return (
     <>
-      <select class="lx-input" value={props.value} onChange={(e) => props.onChange((e.currentTarget as HTMLSelectElement).value)} data-testid={props.testId} data-field={field.name}>
-        {options.map((o) => (
-          <option value={o.value}>{o.label}</option>
-        ))}
-      </select>
+      {search ? (
+        <SearchSelect options={options} value={props.value} onChange={props.onChange} name={field.name} testId={props.testId} />
+      ) : (
+        <select class="lx-input" value={props.value} onChange={(e) => props.onChange((e.currentTarget as HTMLSelectElement).value)} data-testid={props.testId} data-field={field.name}>
+          {groupsOf(options).map((g) =>
+            g.group ? (
+              <optgroup label={g.group}>
+                {g.choices.map((o) => (
+                  <option value={o.value}>{o.label}</option>
+                ))}
+              </optgroup>
+            ) : (
+              g.choices.map((o) => <option value={o.value}>{o.label}</option>)
+            ),
+          )}
+        </select>
+      )}
       {error && (
         <div class="lx-field-error">
           {error}{' '}
@@ -423,6 +451,94 @@ function SelectField(props: { field: PromptField; value: string; onChange: (v: s
         </div>
       )}
     </>
+  );
+}
+
+/** Choices one after the other with the same group, as one block (a separator starts a new one). */
+function groupsOf(options: PromptOption[]): { group?: string; choices: Choice[] }[] {
+  const out: { group?: string; choices: Choice[]; open: boolean }[] = [];
+  for (const o of options) {
+    const last = out.at(-1);
+    if (!isChoice(o)) {
+      if (last) last.open = false;
+      continue;
+    }
+    if (last?.open && last.group === o.group) last.choices.push(o);
+    else out.push({ group: o.group, choices: [o], open: true });
+  }
+  return out;
+}
+
+/** A "select" with a search field: typing filters the choices, arrows move, Enter runs with the one highlighted. */
+function SearchSelect(props: { options: PromptOption[]; value: string; onChange: (v: string) => void; name: string; testId: string }) {
+  const [query, setQuery] = useState('');
+  const listRef = useRef<HTMLDivElement>(null);
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  const shown = words.length ? props.options.filter((o): o is Choice => isChoice(o) && matches(o, words)) : props.options;
+  const choices = shown.filter(isChoice);
+  useLayoutEffect(() => {
+    listRef.current?.querySelector('.lx-opt.selected')?.scrollIntoView({ block: 'nearest' });
+  }, [props.value, query]);
+  const onInput = (q: string) => {
+    setQuery(q);
+    const w = fold(q).split(/\s+/).filter(Boolean);
+    // the first choice found is the one Enter runs; none found: nothing chosen (the form says it is required)
+    const first = props.options.find((o): o is Choice => isChoice(o) && matches(o, w));
+    props.onChange(first?.value ?? '');
+  };
+  const onKey = (e: KeyboardEvent) => {
+    const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : e.key === 'PageDown' ? 7 : e.key === 'PageUp' ? -7 : 0;
+    if (!step || !choices.length) return;
+    e.preventDefault();
+    const at = choices.findIndex((o) => o.value === props.value);
+    const next = Math.max(0, Math.min(choices.length - 1, (at < 0 ? -1 : at) + step));
+    props.onChange(choices[next]!.value);
+  };
+  let lastGroup: string | undefined;
+  return (
+    <div class="lx-search-select">
+      <input
+        class="lx-input"
+        value={query}
+        placeholder="Type to search…"
+        spellcheck={false}
+        autoComplete="off"
+        onInput={(e) => onInput((e.currentTarget as HTMLInputElement).value)}
+        onKeyDown={onKey}
+        data-field={props.name}
+        data-testid={props.testId}
+        role="combobox"
+        aria-expanded="true"
+      />
+      <div class="lx-options" role="listbox" ref={listRef} data-testid={`${props.testId}-options`}>
+        {shown.map((o) => {
+          if (!isChoice(o)) {
+            lastGroup = undefined;
+            return <div class="lx-opt-sep" />;
+          }
+          const head = o.group && o.group !== lastGroup ? <div class="lx-opt-group">{o.group}</div> : null;
+          lastGroup = o.group;
+          return (
+            <>
+              {head}
+              <div
+                class={`lx-opt${o.value === props.value ? ' selected' : ''}${o.group ? ' grouped' : ''}`}
+                role="option"
+                aria-selected={o.value === props.value}
+                onMouseDown={(e) => {
+                  e.preventDefault(); // the search field keeps the focus
+                  props.onChange(o.value);
+                }}
+                data-testid={`${props.testId}-option`}
+              >
+                {o.label}
+              </div>
+            </>
+          );
+        })}
+        {!choices.length && <div class="lx-opt-empty">Nothing found</div>}
+      </div>
+    </div>
   );
 }
 

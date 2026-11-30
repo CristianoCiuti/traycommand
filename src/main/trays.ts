@@ -128,7 +128,12 @@ export class TrayManager {
   }
 
   private bind(tray: Tray, key: string) {
-    const popup = () => tray.popUpContextMenu(this.menuFor(key));
+    // lists of entries with refreshOnOpen run again first; the menu waits for them at most their "wait"
+    const popup = () => {
+      const wait = key === APP_KEY ? undefined : this.engine.beforeMenu(this.engine.itemsIn(key));
+      if (!wait) return tray.popUpContextMenu(this.menuFor(key));
+      void wait.then(() => tray.popUpContextMenu(this.menuFor(key)));
+    };
     tray.on('click', () => {
       if (key === APP_KEY) {
         if (isWin) popup();
@@ -169,6 +174,7 @@ export class TrayManager {
   }
 
   private children(entry: RuntimeEntry): MenuItemConstructorOptions[] {
+    if (entry.entry.items) return this.generatedItems(entry, false);
     const items: MenuItemConstructorOptions[] = [];
     for (const child of entry.children) {
       if (child === 'separator') {
@@ -176,13 +182,38 @@ export class TrayManager {
         continue;
       }
       if (child.entry.hidden) continue;
-      items.push(this.item(child));
+      // inline: the entries made by its command, here in place of the entry
+      if (child.entry.items && child.entry.inline) items.push(...this.generatedItems(child, true));
+      else items.push(this.item(child));
     }
     if (items.at(-1)?.type === 'separator') items.pop();
     return items;
   }
 
+  /** The entries made by the command of `owner` (its last list), with their folders, titles and separators. */
+  private generatedItems(owner: RuntimeEntry, inline: boolean): MenuItemConstructorOptions[] {
+    const g = owner.generated;
+    if (g?.error && !g.entries.length) return [{ label: `${inline ? `${this.engine.label(owner)}: ` : ''}list not available (${g.error})`, enabled: false }];
+    if (!g?.at) return inline ? [] : [{ label: 'Loading…', enabled: false }];
+    const render = (nodes: NonNullable<RuntimeEntry['generated']>['nodes']): MenuItemConstructorOptions[] =>
+      nodes.map((n) =>
+        n.type === 'item'
+          ? this.item(n.item)
+          : n.type === 'separator'
+            ? { type: 'separator' as const }
+            : n.type === 'title'
+              ? { label: n.label, enabled: false }
+              : { label: n.name, submenu: render(n.children) },
+      );
+    const items = render(g.nodes);
+    return items.length || inline ? items : [{ label: 'Empty', enabled: false }];
+  }
+
   private item(entry: RuntimeEntry): MenuItemConstructorOptions {
+    if (entry.entry.items) {
+      const icon = sizedIcon(this.engine.iconFor(entry), 16);
+      return { label: this.engine.label(entry), enabled: !this.engine.isDisabled(entry), ...(icon ? { icon } : {}), submenu: this.generatedItems(entry, false) };
+    }
     const enabled = this.engine.isEnabled(entry);
     const label = `${this.engine.label(entry)}${entry.busy ? ' …' : ''}`;
     const plain = sizedIcon(this.engine.iconFor(entry), 16);

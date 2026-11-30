@@ -39,6 +39,43 @@ A tray's `menu` is a list of entries. An entry has a `label` and usually an `act
 
 Menu entries need an `id` only when something else refers to them (composed actions, `enabledWhen`). If an entry has both a sub menu and an action, the sub menu starts with a **Run** (or **Turn off**) item.
 
+
+### Entries made by a command
+
+A sub menu can be made of the lines a command prints, instead of being written in the file: `items`. Every line is an entry, and they all run `items.action`, which gets the line as `${TC_ITEM}` (also the environment variable `TC_ITEM`).
+
+```json
+{
+  "id": "apps",
+  "label": "Apps",
+  "items": {
+    "command": "type \"%LOCALAPPDATA%\\Portal\\apps.txt\"",
+    "shell": "cmd",
+    "folders": "\\",
+    "icon": "icons/apps/${TC_ITEM_LABEL}.png",
+    "refresh": 300,
+    "refreshOnOpen": { "olderThan": 10, "wait": 100 },
+    "action": { "run": "Open-App.ps1 -App \"$env:TC_ITEM\"", "notify": "${TC_ITEM_LABEL}: opening" }
+  }
+}
+```
+
+| Line | Becomes |
+| --- | --- |
+| `value` | An entry: the text shown is the value. |
+| `value<TAB>text` | An entry showing *text*, whose action gets *value* (to keep a ★ or a code out of the text). |
+| `---` | A separator. |
+| `# text` | A title, greyed out. |
+
+- **`folders`**: with `"\\"`, the text `PRODUCTION\TOOLS\5250` is the entry *5250* in the sub menus PRODUCTION › TOOLS. The action gets `${TC_ITEM_LABEL}` (*5250*) and `${TC_ITEM_FOLDER}` (*PRODUCTION\TOOLS*).
+- **`icon`**: the icon of each entry, a path with `${TC_ITEM_LABEL}`; an entry whose file is missing has no icon.
+- **`inline: true`** (on the entry): the entries are shown in the menu around it, in its place, instead of in a sub menu. For example the favourite apps at the top of the tray menu.
+- **When the command runs**: at start-up, when the configuration is saved, and every `refresh` seconds, always in the background. Opening the menu never waits for it: it shows the last list. With `refreshOnOpen`, opening the menu from the tray also runs it again (only if the list is older than `olderThan` seconds), and the menu waits for the new list at most `wait` milliseconds (less if the command ends sooner), then opens with the last list anyway. Without `wait`, it never waits.
+- A command that fails is written in the **Activity**; the sub menu shows *list not available* until a run works (the last good list is kept).
+- The entries are also in the **launcher** (*Apps › PRODUCTION › TOOLS › 5250*), and while one runs it shows *…* and the orange badge, like the others.
+
+In the editor: the **Entries from a command** card, with **Test command** to see the list as it will be.
+
 ## Actions
 
 An action is a script run by a shell. The short form is just the script:

@@ -21,7 +21,8 @@ import { expand, type VariableContext } from '../shared/variables';
 import { nextCron, parseCron, parseInterval } from '../shared/cron';
 import { inWindow, nextWindowChange, parseWindow, windowed, type TimeWindow } from '../shared/window';
 import { fileMatcher, patternList } from '../shared/glob';
-import type { AlertRequest, EntryStatus, ExecutionLog, PromptField, PromptRequest, RunSource, WatchStatus } from '../shared/api';
+import { itemTree, itemValues, parseItems, promptOptions, type ItemLine, type ItemNode } from '../shared/items';
+import type { AlertRequest, EntryStatus, ExecutionLog, PromptField, PromptOption, PromptRequest, RunSource, WatchStatus } from '../shared/api';
 import { FolderWatch, type FileChange, type FolderWatchOptions } from './watcher';
 import { isSuccess, type RunOptions, type RunResult, type Runner } from './runner';
 import { defaultShell } from './shell';
@@ -99,6 +100,10 @@ export interface RuntimeEntry {
   alerting?: Map<Schedule, number>;
   /** Choices made in alerts, run one after the other. */
   choiceQueue?: Promise<void>;
+  /** With items: the entries made by the last run of the command, when it ended, a run going on, its error. */
+  generated?: { nodes: ItemNode<RuntimeEntry>[]; entries: RuntimeEntry[]; at?: number; error?: string; running?: Promise<void> };
+  /** An entry made by items: the values its action gets (TC_ITEM…) and its folders. */
+  item?: { values: Record<string, string>; folder: string[] };
 }
 
 interface ExecContext {
@@ -161,12 +166,14 @@ export class Engine {
   /** Start time of "every" schedules, kept across reloads so that saving does not restart them. */
   private anchors = new Map<string, number>();
   private scheduleTimers = new Set<NodeJS.Timeout>();
+  /** Timers of items.refresh. */
+  private itemTimers = new Set<NodeJS.Timeout>();
   /** Folder watches of the last start, to tell new ones (they report the files already there, with "existing"). */
   private watchKeys = new Set<string>();
   private promptId = 0;
   /** Alerts on screen: closing them resolves them as dismissed. */
   private openAlerts = new Map<number, () => void>();
-  private optionLoaders = new Map<string, () => Promise<{ options?: string[]; error?: string }>>();
+  private optionLoaders = new Map<string, () => Promise<{ options?: PromptOption[]; error?: string }>>();
   /** Values of the secret variables (an empty string when this PC has none for a declared secret). */
   private secretValues: Record<string, string> = {};
   /** The values to hide in what is shown or logged, longest first. */
@@ -191,8 +198,12 @@ export class Engine {
   start() {
     this.stopped = false;
     const generation = ++this.generation;
-    for (const entry of this.entries.values()) {
+    for (const entry of [...this.entries.values()]) {
       if (entry.entry.state) this.scheduleCheck(entry, 0, generation);
+      const items = entry.entry.items;
+      if (!items) continue;
+      void this.refreshItems(entry);
+      if (items.refresh) this.itemTimers.add(setInterval(() => void this.refreshItems(entry), items.refresh * 1000));
     }
     this.armSchedules(generation, !this.startedOnce);
     this.startedOnce = true;
@@ -201,6 +212,8 @@ export class Engine {
   stop() {
     this.stopped = true;
     this.generation++;
+    for (const t of this.itemTimers) clearInterval(t);
+    this.itemTimers.clear();
     for (const entry of this.entries.values()) {
       if (entry.timer) clearTimeout(entry.timer);
       entry.timer = undefined;
@@ -316,11 +329,86 @@ export class Engine {
     return this.shown(off !== undefined && entry.on === false ? off : entry.entry.label);
   }
 
-  /** "Tray › Sub menu" (ancestors only). */
+  /** "Tray › Sub menu" (ancestors only; for an entry made by items, also its folders). */
   pathLabel(entry: RuntimeEntry): string {
     const parts: string[] = [];
     for (let e = entry.parent; e; e = e.parent) parts.unshift(this.label(e));
+    if (entry.item) parts.push(...entry.item.folder);
     return parts.join(' › ');
+  }
+
+  /* ---------- entries made by a command (items) ---------- */
+
+  /** Runs the command of items and makes its entries; one run at a time (a second call gets the same run). */
+  refreshItems(owner: RuntimeEntry): Promise<void> {
+    const items = owner.entry.items;
+    if (!items) return Promise.resolve();
+    const g = (owner.generated ??= { nodes: [], entries: [] });
+    if (g.running) return g.running;
+    const generation = this.generation;
+    const run = (async () => {
+      let result: RunResult;
+      try {
+        result = await this.deps.run(this.expandText(items.command), this.runOptions(owner, { shell: items.shell, timeout: items.timeout ?? 30 }));
+      } catch (error) {
+        result = { code: null, stdout: '', stderr: '', durationMs: 0, timedOut: false, killed: false, error: (error as Error).message };
+      }
+      if (generation !== this.generation) return; // the configuration changed meanwhile
+      if (isSuccess(result)) {
+        g.error = undefined;
+        this.setItems(owner, g, parseItems(result.stdout, items.folders));
+      } else {
+        g.error = result.error ?? (result.timedOut ? 'Timed out' : `Exit code ${result.code}`);
+        const label = `${this.label(owner)}: list of entries`;
+        this.deps.log({ time: Date.now(), key: owner.key, label, kind: 'on', script: items.command, code: result.code, ok: false, durationMs: result.durationMs, stdout: result.stdout, stderr: result.stderr, error: g.error });
+      }
+      g.at = Date.now();
+      this.emit(owner.key);
+    })().finally(() => (g.running = undefined));
+    g.running = run;
+    return run;
+  }
+
+  /** The entries of the new list: the same value keeps its entry (and whether it is running). */
+  private setItems(owner: RuntimeEntry, g: NonNullable<RuntimeEntry['generated']>, lines: ItemLine[]) {
+    const items = owner.entry.items!;
+    const before = new Map(g.entries.map((e) => [e.key, e]));
+    for (const e of g.entries) this.entries.delete(e.key);
+    const made = new Map<string, RuntimeEntry>();
+    const entryFor = (line: Extract<ItemLine, { type: 'item' }>): RuntimeEntry => {
+      const key = `${owner.key}#${line.value}`;
+      const values = itemValues(line, items.folders);
+      const entry: MenuEntry = { label: line.label, icon: items.icon ? this.expandText(items.icon, values) : undefined, action: items.action };
+      const runtime = before.get(key) ?? made.get(key) ?? { key, entry, isTray: false, parent: owner, children: [], busy: false, holds: 0, checking: false, nextRuns: new Map(), watches: new Map() };
+      Object.assign(runtime, { entry, item: { values, folder: line.folder } });
+      made.set(key, runtime);
+      this.entries.set(key, runtime);
+      return runtime;
+    };
+    const toRuntime = (n: ItemNode<Extract<ItemLine, { type: 'item' }>>): ItemNode<RuntimeEntry> =>
+      n.type === 'item' ? { type: 'item', item: entryFor(n.item) } : n.type === 'folder' ? { ...n, children: n.children.map(toRuntime) } : n;
+    g.nodes = itemTree(lines).map(toRuntime);
+    g.entries = [...made.values()];
+  }
+
+  /** The entries with items in the menu of `key` (the tray and all below it). */
+  itemsIn(key: string): RuntimeEntry[] {
+    return [...this.entries.values()].filter((e) => e.entry.items && (e.key === key || e.key.startsWith(`${key}.`)));
+  }
+
+  /**
+   * A menu is opened from the tray: its lists with refreshOnOpen (older than olderThan) run again, in the
+   * background. Resolves when the menu may open: the new lists, or the wait is over; undefined = at once.
+   */
+  beforeMenu(owners: RuntimeEntry[]): Promise<void> | undefined {
+    const waits: Promise<unknown>[] = [];
+    for (const owner of owners) {
+      const r = owner.entry.items?.refreshOnOpen;
+      if (!r || Date.now() - (owner.generated?.at ?? 0) < (r.olderThan ?? 0) * 1000) continue;
+      const run = this.refreshItems(owner);
+      if (r.wait) waits.push(Promise.race([run, new Promise((resolve) => setTimeout(resolve, r.wait))]));
+    }
+    return waits.length ? Promise.all(waits).then(() => undefined) : undefined;
   }
 
   /* ---------- helpers ---------- */
@@ -435,7 +523,7 @@ export class Engine {
       subtitle: this.pathLabel(entry) || undefined,
       icon: this.iconFor(entry),
       memoryKey: `${entry.entry.id ?? entry.key}:${kind}`,
-      given: options.values ?? {},
+      given: { ...entry.item?.values, ...options.values },
       interactive,
       submitLabel: kind === 'off' ? 'Turn off' : 'Run',
     });
@@ -506,6 +594,7 @@ export class Engine {
         placeholder: input.placeholder,
         optional: input.optional,
         pattern: input.pattern,
+        search: input.search,
       };
       if (input.options) field.options = input.options.map((opt) => (typeof opt === 'string' ? { value: opt, label: opt } : { value: opt.value, label: opt.label ?? opt.value }));
       if (input.optionsCommand) {
@@ -514,7 +603,8 @@ export class Engine {
         this.optionLoaders.set(`${id}:${input.name}`, async () => {
           const r = await this.deps.run(script, { ...this.runOptions(owner, action), timeout: action.timeout ?? 30 });
           if (!isSuccess(r)) return { error: r.error ?? (r.timedOut ? 'Timed out' : (r.stderr || `Exit code ${r.code}`).split(/\r?\n/).slice(-2).join(' ')) };
-          return { options: r.stdout.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => this.redact(l)) };
+          // the same lines as items: "value<TAB>text", "---", "# title", folders
+          return { options: promptOptions(parseItems(this.redact(r.stdout), input.folders)) };
         });
       }
       return field;
@@ -535,7 +625,7 @@ export class Engine {
   }
 
   /** Choices of a "select" whose options come from a script (asked by the form while it is open). */
-  async inputOptions(promptId: number, name: string): Promise<{ options?: string[]; error?: string }> {
+  async inputOptions(promptId: number, name: string): Promise<{ options?: PromptOption[]; error?: string }> {
     const loader = this.optionLoaders.get(`${promptId}:${name}`);
     return loader ? loader() : { error: 'The form is no longer open' };
   }

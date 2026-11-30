@@ -265,3 +265,14 @@ select.lx-input option { background: var(--panel); color: var(--text); }
   .lx-anim .lx::after { animation: none; }
   .lx-track, .lx-track::after { transition: none; }
 }
+
+/* ---------- select with a search field ---------- */
+.lx-search-select { display: flex; flex-direction: column; gap: 6px; }
+.lx-options { max-height: 232px; overflow-y: auto; padding: 4px; border: 1px solid var(--border-strong); background: var(--field, var(--panel)); }
+.lx-opt { padding: 6px 10px; cursor: default; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;  }
+.lx-opt.grouped { padding-left: 20px; }
+.lx-opt:hover:not(.selected) { background: var(--panel-2); }
+.lx-opt.selected { background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: inset 3px 0 0 var(--accent); color: var(--text); }
+.lx-opt-group { padding: 8px 10px 3px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+.lx-opt-sep { height: 1px; margin: 4px 6px; background: var(--border-strong); }
+.lx-opt-empty { padding: 8px 10px; color: var(--text-3); }

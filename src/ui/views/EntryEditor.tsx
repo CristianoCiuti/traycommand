@@ -1,4 +1,4 @@
-import { ChevronRight, Copy, Eye, EyeOff, ListTree, MousePointerClick, MousePointer2, Power, Trash2, ToggleRight, Ban, Link2, Keyboard, CalendarClock } from 'lucide-preact';
+import { ChevronRight, Copy, Eye, EyeOff, ListPlus, ListTree, MousePointerClick, MousePointer2, Power, Trash2, ToggleRight, Ban, Link2, Keyboard, CalendarClock } from 'lucide-preact';
 import type { MenuEntry, Tray } from '../../shared/config';
 import { allIds, draft, entryAt, issuesFor, mutate, selection, siblingsOf, status, statusKey, uniqueId, updateEntry, type AnyEntry } from '../store';
 import { isSeparator, normalizeAction, type MenuNode } from '../../shared/config';
@@ -12,6 +12,7 @@ import { ActionEditor, AddActionButton } from './ActionEditor';
 import { StateEditor } from './StateEditor';
 import { MenuEditor } from './MenuEditor';
 import { EnabledWhenEditor } from './EnabledWhenEditor';
+import { ItemsEditor } from './ItemsEditor';
 import { IconPicker } from './IconPicker';
 import { askConfirm } from '../components/ConfirmDialog';
 
@@ -248,6 +249,24 @@ export function EntryEditor(props: { path: number[] }) {
 
       <Card title={isTray ? 'Menu' : 'Sub menu'} icon={<ListTree size={16} />} desc={`${(entry.menu ?? []).length} ${(entry.menu ?? []).length === 1 ? 'entry' : 'entries'}`} testId="card-menu">
         <MenuEditor path={path} />
+      </Card>
+
+      <Card
+        title="Entries from a command"
+        icon={<ListPlus size={16} />}
+        desc={entry.items ? 'Its menu is made of the lines printed by a command' : 'A menu made of the lines printed by a command (instead of the entries above)'}
+        actions={<Switch checked={!!entry.items} onChange={(v) => setKey('items', v ? ({ command: '', action: '' } as never) : undefined)} testId="toggle-items" />}
+        testId="card-items"
+      >
+        {entry.items && (
+          <ItemsEditor
+            value={entry.items}
+            onChange={(v) => setKey('items', v as never)}
+            isTray={isTray}
+            inline={!!(entry as MenuEntry).inline}
+            onInline={(v) => setKey('inline' as never, (v || undefined) as never)}
+          />
+        )}
       </Card>
 
       <Card title="Enabled when" icon={<Link2 size={16} />} desc="Clickable only while other toggles are ON or OFF: all of them, any of them, or groups of both" testId="card-enabled-when">

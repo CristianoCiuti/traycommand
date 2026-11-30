@@ -1,4 +1,5 @@
 /* items: entries made by the lines a command prints; the same lines are the choices of a "select". */
+import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Engine, type EngineDeps } from '../../src/main/engine';
 import { ConfigSchema, parseConfig, type ConfigInput } from '../../src/shared/config';
@@ -137,8 +138,8 @@ describe('items: engine', () => {
     await engine.refreshItems(favs);
     const g = favs.generated!;
     expect(g.entries.map((e) => [e.key, engine.label(e), engine.pathLabel(e), engine.iconFor(e)])).toEqual([
-      ['trays[0].menu[0]#★ 5250', '5250 BancoBPM', 'Citrix › Favourites', 'C:\\cfg\\icons\\5250 BancoBPM.png'],
-      ['trays[0].menu[0]#PROD\\Oracle', 'Oracle', 'Citrix › Favourites › PROD', 'C:\\cfg\\icons\\Oracle.png'],
+      ['trays[0].menu[0]#★ 5250', '5250 BancoBPM', 'Citrix › Favourites', path.resolve('C:\\cfg', 'icons/5250 BancoBPM.png')],
+      ['trays[0].menu[0]#PROD\\Oracle', 'Oracle', 'Citrix › Favourites › PROD', path.resolve('C:\\cfg', 'icons/Oracle.png')],
     ]);
     expect(g.nodes.map((n) => n.type)).toEqual(['item', 'folder', 'separator', 'title']);
     expect(engine.all.some((e) => e.key === 'trays[0].menu[0]#★ 5250')).toBe(true); // found by the launcher too

@@ -673,9 +673,10 @@ input[type='checkbox']:disabled { opacity: 0.45; cursor: default; }
 /* ---------- inputs of an action ---------- */
 .inputs-editor { display: flex; flex-direction: column; gap: 10px; }
 .input-def { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; --edge: var(--border); --fill: var(--panel-2); --c: var(--cut-sm); box-shadow: inset 2px 0 0 color-mix(in srgb, var(--accent) 60%, transparent); }
-.input-def-head { display: grid; grid-template-columns: 14px 150px 1fr 120px auto; gap: 8px; align-items: center; }
+.input-def-head { display: grid; grid-template-columns: 14px 150px 1fr 130px 210px; gap: 8px; align-items: center; }
 .input-def-head .name { font-weight: 600; font-family: var(--mono); }
-.input-def-acts { display: flex; gap: 2px; align-items: center; }
+.input-def-acts { display: flex; gap: 2px; align-items: center; justify-content: flex-end; min-width: 0; }
+.input-def-acts .chip-btn { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
 .chip-btn {
   color: var(--text-3); font: 600 11.5px/1.4 var(--mono); padding: 2px 7px 2px 8px; cursor: pointer; margin-right: 4px;
   --edge: var(--border-strong); --fill: var(--panel); --c: var(--cut-xs); --c2: 0px; border-style: dashed;
@@ -821,3 +822,17 @@ label.xfer-row { cursor: pointer; }
 
 /* an editor inside another card body (e.g. the action of the entries from a command): no second padding */
 .card-body .card-body { padding: 0; }
+
+/* ---------- choices of a select, one row each ---------- */
+.options-list { display: flex; flex-direction: column; gap: 6px; }
+.option-row { display: grid; grid-template-columns: 14px 1fr 1fr auto; gap: 8px; align-items: center; }
+
+/* the cells next to a field: level with the text inside it */
+.var-table td.used { padding-top: 14px; white-space: nowrap; }
+/* built in: text only, no field to line up with */
+.var-table.builtin td, .var-table.builtin td:first-child { padding-top: 8px; vertical-align: baseline; }
+
+/* the JSON fills the window: no empty space under it */
+.json-editor { display: flex; flex-direction: column; }
+.json-editor > *, .json-editor textarea { flex: 1; height: 100%; min-height: 0; box-sizing: border-box; }
+.json-editor textarea { resize: none; }

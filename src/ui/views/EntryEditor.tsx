@@ -161,25 +161,31 @@ export function EntryEditor(props: { path: number[] }) {
         </div>
       )}
 
-      <Card
-        title="Click"
-        icon={<MousePointerClick size={16} />}
-        desc={entry.state ? 'Runs while OFF (turns it on)' : isTray ? 'Without an action, a click opens the menu' : 'Runs when the menu item is clicked'}
-        actions={entry.action !== undefined ? <button class="btn sm ghost" onClick={() => setKey('action', undefined)}>Remove</button> : <AddActionButton label="Add action" onClick={() => setKey('action', { run: '' } as never)} testId="add-action" />}
-        testId="card-click"
-      >
-        {entry.action !== undefined && <ActionEditor value={entry.action} onChange={(v) => setKey('action', v as never)} testId="action" scope={scope} />}
-      </Card>
+      {/* entries from a command: what runs is theirs, so the cards of its own action, state, schedules and
+          menu are hidden (shown only while they still have something, to remove it) */}
+      {(!entry.items || entry.action !== undefined) && (
+        <Card
+          title="Click"
+          icon={<MousePointerClick size={16} />}
+          desc={entry.state ? 'Runs while OFF (turns it on)' : isTray ? 'Without an action, a click opens the menu' : 'Runs when the menu item is clicked'}
+          actions={entry.action !== undefined ? <button class="btn sm ghost" onClick={() => setKey('action', undefined)}>Remove</button> : <AddActionButton label="Add action" onClick={() => setKey('action', { run: '' } as never)} testId="add-action" />}
+          testId="card-click"
+        >
+          {entry.action !== undefined && <ActionEditor value={entry.action} onChange={(v) => setKey('action', v as never)} testId="action" scope={scope} />}
+        </Card>
+      )}
 
-      <Card
-        title="On / Off state"
-        icon={<ToggleRight size={16} />}
-        desc="Turns the entry into a toggle with a live state"
-        actions={<Switch checked={!!entry.state} onChange={(v) => setKey('state', v ? ({ check: '', interval: 60 } as never) : undefined)} testId="toggle-state" />}
-        testId="card-state"
-      >
-        {entry.state && <StateEditor value={entry.state} label={entry.label} hasOffAction={!!entry.offAction} onChange={(s) => setKey('state', s as never)} />}
-      </Card>
+      {(!entry.items || entry.state) && (
+        <Card
+          title="On / Off state"
+          icon={<ToggleRight size={16} />}
+          desc="Turns the entry into a toggle with a live state"
+          actions={<Switch checked={!!entry.state} onChange={(v) => setKey('state', v ? ({ check: '', interval: 60 } as never) : undefined)} testId="toggle-state" />}
+          testId="card-state"
+        >
+          {entry.state && <StateEditor value={entry.state} label={entry.label} hasOffAction={!!entry.offAction} onChange={(s) => setKey('state', s as never)} />}
+        </Card>
+      )}
 
       {entry.state && (
         <Card
@@ -228,33 +234,37 @@ export function EntryEditor(props: { path: number[] }) {
         {entry.hotkey && (entry.action || entry.hotkeyConfirm) && <HotkeyConfirmEditor entry={entry} setKey={setKey} />}
       </Card>
 
-      <Card
-        title="Schedule"
-        icon={<CalendarClock size={16} />}
-        desc={scheduleCardText(st, schedulesPaused.value, !!entry.schedules?.length, (t) => new Date(t).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}
-        testId="card-schedule"
-      >
-        <SchedulesEditor
-          value={entry.schedules}
-          onChange={(v) => setKey('schedules', v as never)}
-          watches={st?.watches}
-          entries={otherIds}
-          entryLabel={entry.label}
-          isToggle={!!entry.state}
-          hasOff={entry.offAction !== undefined}
-          hasRight={isTray && tray.rightAction !== undefined}
-          action={normalizeAction(entry.action)}
-        />
-      </Card>
+      {(!entry.items || !!entry.schedules?.length) && (
+        <Card
+          title="Schedule"
+          icon={<CalendarClock size={16} />}
+          desc={scheduleCardText(st, schedulesPaused.value, !!entry.schedules?.length, (t) => new Date(t).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}
+          testId="card-schedule"
+        >
+          <SchedulesEditor
+            value={entry.schedules}
+            onChange={(v) => setKey('schedules', v as never)}
+            watches={st?.watches}
+            entries={otherIds}
+            entryLabel={entry.label}
+            isToggle={!!entry.state}
+            hasOff={entry.offAction !== undefined}
+            hasRight={isTray && tray.rightAction !== undefined}
+            action={normalizeAction(entry.action)}
+          />
+        </Card>
+      )}
 
-      <Card title={isTray ? 'Menu' : 'Sub menu'} icon={<ListTree size={16} />} desc={`${(entry.menu ?? []).length} ${(entry.menu ?? []).length === 1 ? 'entry' : 'entries'}`} testId="card-menu">
-        <MenuEditor path={path} />
-      </Card>
+      {(!entry.items || !!entry.menu?.length) && (
+        <Card title={isTray ? 'Menu' : 'Sub menu'} icon={<ListTree size={16} />} desc={`${(entry.menu ?? []).length} ${(entry.menu ?? []).length === 1 ? 'entry' : 'entries'}`} testId="card-menu">
+          <MenuEditor path={path} />
+        </Card>
+      )}
 
       <Card
         title="Entries from a command"
         icon={<ListPlus size={16} />}
-        desc={entry.items ? 'Its menu is made of the lines printed by a command' : 'A menu made of the lines printed by a command (instead of the entries above)'}
+        desc={entry.items ? 'Its menu is made of the lines printed by a command' : 'A menu made of the lines printed by a command, instead of an action and a menu of its own'}
         actions={<Switch checked={!!entry.items} onChange={(v) => setKey('items', v ? ({ command: '', action: '' } as never) : undefined)} testId="toggle-items" />}
         testId="card-items"
       >

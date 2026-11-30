@@ -73,7 +73,7 @@ export function TestOutput(props: { result?: TestResult; running: boolean; check
 }
 
 /** One entry to run (e.g. when a notification is clicked): "id" = what a click on it does, or "id:on" / "id:off" / "id:right". */
-function ClickRef(props: { label: string; hint: string; none: string; value: string | undefined; onChange: (ref: string | undefined) => void; testId?: string }) {
+function ClickRef(props: { label: string; hint: string; none: string; value: string | undefined; onChange: (ref: string | undefined) => void; testId?: string; disabled?: boolean }) {
   const ids = allIds(draft.value);
   const [id, kind] = (props.value ?? '').split(':');
   const known = !id || ids.some((x) => x.id === id);
@@ -83,6 +83,7 @@ function ClickRef(props: { label: string; hint: string; none: string; value: str
         <select
           class="select"
           value={id ?? ''}
+          disabled={props.disabled}
           data-testid={props.testId}
           onChange={(e) => {
             const v = (e.currentTarget as HTMLSelectElement).value;
@@ -372,7 +373,7 @@ export function ActionEditor(props: { value: ActionInput | undefined; onChange: 
           </span>
         )}
         <span style={{ flex: 1 }} />
-        <button class="disclosure" onClick={() => setOpen(!open)}>
+        <button class="disclosure" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />} Options{advancedCount ? ` (${advancedCount})` : ''}
         </button>
       </div>
@@ -409,22 +410,27 @@ export function ActionEditor(props: { value: ActionInput | undefined; onChange: 
                   const v = (e.currentTarget as HTMLSelectElement).value;
                   change({ notify: makeNotify(v === 'none' ? undefined : v === 'default' ? true : typeof text === 'string' ? text : 'Done', click) });
                 }}
+                data-testid={tid('notify-kind')}
               >
                 <option value="none">None</option>
                 <option value="default">Default (“Done”)</option>
                 <option value="custom">Custom text</option>
               </select>
             </Field>
-            {typeof text === 'string' ? (
-              <Field label="Notification text">
-                <VarField value={text} scope={scope} onInput={(t) => change({ notify: makeNotify(t, click) })} testId={tid('notify')} />
-              </Field>
-            ) : (
-              <div />
-            )}
+            <ClickRef
+              label="Clicking the notification runs"
+              hint={text === undefined ? 'With a notification on success' : 'An entry of any tray; empty = nothing'}
+              none="Nothing"
+              value={click}
+              disabled={text === undefined}
+              onChange={(c) => change({ notify: makeNotify(text, c) })}
+              testId={tid('notify-click')}
+            />
           </div>
-          {text !== undefined && (
-            <ClickRef label="Clicking the notification runs" hint="An entry of any tray; empty = nothing" none="Nothing" value={click} onChange={(c) => change({ notify: makeNotify(text, c) })} testId={tid('notify-click')} />
+          {typeof text === 'string' && (
+            <Field label="Notification text">
+              <VarField value={text} scope={scope} onInput={(t) => change({ notify: makeNotify(t, click) })} testId={tid('notify')} />
+            </Field>
           )}
           <div class="grid2">
             <Field label="Error notification text" hint="Instead of “Failed: …”; the last lines of the output follow">

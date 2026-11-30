@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { Braces, ChevronDown, ChevronRight, Eye, EyeOff, KeyRound, LockOpen, PenLine, Plus, SquareArrowOutUpRight, Trash2, TriangleAlert, Eraser } from 'lucide-preact';
 import type { Config } from '../../shared/config';
-import { FILE_VALUES, VARIABLE_NAME, renameVariable, textFields, undefinedReferences, useCounts, variableUses } from '../../shared/varRefs';
+import { FILE_VALUES, ITEM_VALUES, VARIABLE_NAME, renameVariable, textFields, undefinedReferences, useCounts, variableUses } from '../../shared/varRefs';
 import { changeSecrets, draft, info, mutate, navigate, secretOps, secretStates, secretValue, secretsInfo, showToast } from '../store';
 import { Card, Dialog, Field, Switch } from '../components/ui';
 import { VarField } from '../components/VarField';
@@ -290,7 +290,7 @@ export function VariablesView() {
             </span>
           </td>
           <td>{secret ? <SecretValue name={name} testId={`secret-${name}`} /> : <VarField mono value={config.variables[name] ?? ''} onInput={(v) => mutate((c) => (c.variables[name] = v))} testId={`variable-${name}`} placeholder="(empty)" />}</td>
-          <td>
+          <td class="used">
             <button class="disclosure" disabled={!n} onClick={() => setOpen(isOpen ? undefined : name)} data-testid={`uses-toggle-${name}`}>
               {n ? isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} /> : null}
               {n ? `${n} ${n === 1 ? 'use' : 'uses'}` : 'not used'}
@@ -408,7 +408,7 @@ export function VariablesView() {
 
         <Card title="Built in" desc="Always available">
           <div class="card-body">
-            <table class="var-table">
+            <table class="var-table builtin">
               <tbody>
                 <tr>
                   <td class="mono">{'${configDir}'}</td>
@@ -422,6 +422,12 @@ export function VariablesView() {
                   <tr>
                     <td class="mono">{`\${${v.name}}`}</td>
                     <td colSpan={3}>{v.hint}: only in runs started by a folder watch (also as an environment variable)</td>
+                  </tr>
+                ))}
+                {ITEM_VALUES.map((v) => (
+                  <tr>
+                    <td class="mono">{`\${${v.name}}`}</td>
+                    <td colSpan={3}>{v.hint}: only in the action of entries made by a command (also as an environment variable)</td>
                   </tr>
                 ))}
               </tbody>

@@ -609,6 +609,9 @@ export function parseConfig(raw: unknown): ParseResult {
         if (names.has(input.name)) issues.push({ path: `${at}.name`, message: `Duplicate input "${input.name}"` });
         names.add(input.name);
         if (input.type === 'select' && !input.options?.length && !input.optionsCommand) issues.push({ path: at, message: 'A "select" needs options or optionsCommand' });
+        input.options?.forEach((o, j) => {
+          if ((typeof o === 'string' ? o : o.value) === '') issues.push({ path: `${at}.options[${j}]`, message: 'Write the value of the choice' });
+        });
         if (input.pattern !== undefined) {
           try {
             new RegExp(input.pattern);

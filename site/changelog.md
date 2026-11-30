@@ -2,6 +2,15 @@
 
 Full release notes and downloads are on the [GitHub releases page](https://github.com/CristianoCiuti/traycommand/releases).
 
+## 2.17.2 — the fields of the editor, tidied up
+
+- **Choices of a select**: one row per choice, with the value and the text shown, a handle to change the order and a button to remove it; <kbd>Enter</kbd> adds the next one (the old text box dropped the new line). **Default** is chosen among the choices. A choice without a value is pointed out.
+- **Values asked**: only the fields that a type uses, with no empty places; the name, label and type are lined up from one value to the next.
+- **Notifications of an action**: *Notification on success* sits next to *Clicking the notification runs*, as the error notification does; a custom text has a row of its own.
+- An entry made of **entries from a command** no longer shows the cards it cannot use (its own action, state, schedules and menu), unless they still hold something to remove.
+- **Variables**: the values of entries made by a command (`${TC_ITEM}`…) are listed with the built in ones; the *Used* column is level with the values.
+- **Activity**: the filter and **Log folder** are the same height. **JSON**: the text fills the window. **Settings**: a launcher shortcut that does not work is told once, under its field.
+
 ## 2.17.1 — aligned fields
 
 - In the **Entries from a command** card, the fields of what each entry runs (script, options, run before / after…) are aligned with the other fields of the card, without a second margin.

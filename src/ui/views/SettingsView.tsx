@@ -234,7 +234,8 @@ export function SettingsView() {
                 <RotateCcw size={14} /> Reset position
               </button>
             </Setting>
-            {hotkeyStatus.value.filter((h) => !h.ok).map((h) => (
+            {/* shortcuts of entries that do not work (the launcher's own is told under its field) */}
+            {hotkeyStatus.value.filter((h) => !h.ok && h.path !== 'settings.launcherHotkey').map((h) => (
               <Setting title={h.label} desc={`Shortcut not working: ${h.error}`}>
                 <Keys hotkey={h.hotkey} platform={i.platform} />
               </Setting>

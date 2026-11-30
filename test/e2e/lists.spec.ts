@@ -349,3 +349,29 @@ test('busy badge: an orange dot on the tray icon and on the menu entry while the
   await save();
   await page.getByTestId('tab-trays').click();
 });
+
+test('the choices of a select: one row each, Enter adds the next one, the default is one of them', async () => {
+  await page.getByTestId('tab-trays').click();
+  await page.getByTestId('tray-row').nth(0).click();
+  const action = page.getByTestId('action');
+  // the second value asked becomes a choice
+  const i = 1;
+  await action.getByTestId(`input-type-${i}`).selectOption('select');
+  const list = action.getByTestId(`input-options-${i}`);
+  await list.getByTestId(`input-options-${i}-add`).click();
+  await expect(list.getByTestId(`input-options-${i}-0-value`)).toBeFocused();
+  await page.keyboard.type('dev');
+  await page.keyboard.press('Enter'); // the next row, with the caret in it
+  await expect(list.getByTestId(`input-options-${i}-1-value`)).toBeFocused();
+  await page.keyboard.type('prod');
+  await list.getByTestId(`input-options-${i}-1-label`).fill('Production');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('test');
+  await list.getByTestId(`input-options-${i}-2-remove`).click();
+  await action.getByTestId(`input-default-${i}`).selectOption('prod');
+  await expect(action.getByTestId(`input-default-${i}`).locator('option')).toHaveText(['The first choice', 'dev', 'Production']);
+  await action.getByTestId(`input-options-${i}`).scrollIntoViewIfNeeded();
+  await action.getByTestId(`input-options-${i}`).locator('xpath=../../..').screenshot({ path: path.join(shots, '68-choices.png') });
+  await save();
+  expect(saved().action.inputs.find((x: { type?: string }) => x.type === 'select')).toMatchObject({ type: 'select', options: ['dev', { value: 'prod', label: 'Production' }], default: 'prod' });
+});

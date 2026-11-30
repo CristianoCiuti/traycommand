@@ -80,6 +80,10 @@ describe('items: configuration', () => {
     expect(issues(cfg([{ label: 'F', items: { command: 'c', action: { run: 'x', before: ['ghost'] } } }]))).toEqual(['trays[0].menu[0].items.action.before[0]: Unknown id "ghost"']);
     expect(issues(cfg([{ label: 'F', items: { command: 'c', refresh: 2, action: 'x' } }]))).toHaveLength(1);
     expect(issues(cfg([{ label: 'F', items: { command: 'c', action: { run: 'x', inputs: [{ name: 'A' }, { name: 'A' }] } } }]))).toEqual(['trays[0].menu[0].items.action.inputs[1].name: Duplicate input "A"']);
+    expect(issues(cfg([{ label: 'F', action: { run: 'x', inputs: [{ name: 'A', type: 'select', options: ['a', '', { value: '' }] }] } }]))).toEqual([
+      'trays[0].menu[0].action.inputs[0].options[1]: Write the value of the choice',
+      'trays[0].menu[0].action.inputs[0].options[2]: Write the value of the choice',
+    ]);
     const admin = parseConfig(cfg([{ label: 'F', items: { command: 'c', action: { run: 'x', admin: true } } }]));
     expect(admin.ok && admin.warnings.map((w) => w.path)).toEqual(['trays[0].menu[0].items.action.admin']);
   });

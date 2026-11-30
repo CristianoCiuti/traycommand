@@ -52,7 +52,7 @@ Other properties:
 | `label` | Text shown above the field (default: the name). |
 | `default` | Value proposed the first time. |
 | `placeholder` | Hint shown inside an empty field. |
-| `options` | Choices of a `select`: strings, or `{ "value", "label" }` to show a different text. |
+| `options` | Choices of a `select`: strings, or `{ "value", "label" }` to show a different text. In the editor, one row per choice (value and text shown): <kbd>Enter</kbd> adds the next one, the handle changes the order, and **Default** is chosen among them. |
 | `optionsCommand` | Script whose output lines are the choices of a `select`, run when the form opens with the shell of the action. Example: `git branch --format=%(refname:short)`. A line `value<TAB>text` shows *text* and gives *value*; `---` draws a line between choices; `# text` is the title of the choices that follow. |
 | `folders` | With `optionsCommand`: separator of folders in the text (e.g. a backslash): each choice is shown under its folders, and the search finds the folders too. |
 | `search` | A search field above the choices: typing filters them (also words in the middle, without accents), the arrows move, <kbd>Enter</kbd> runs with the one highlighted. Default: shown when there are more than 10 choices; `true` or `false` to choose. |

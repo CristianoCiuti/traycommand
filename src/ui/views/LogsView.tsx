@@ -26,15 +26,18 @@ export function LogsView() {
             <h1 data-hud="SYS // 03 · ACTIVITY LOG">Activity</h1>
             <p class="lead">Every action run from the tray or the editor. State checks are not listed.</p>
           </div>
-          <select class="select" style={{ width: 160 }} value={filter} onChange={(e) => setFilter((e.currentTarget as HTMLSelectElement).value as 'all' | 'errors')}>
-            <option value="all">All</option>
-            <option value="errors">Errors only</option>
-          </select>
-          {info.value && (
-            <button class="btn" onClick={() => api.openPath(`${info.value!.dataDir}/logs`)}>
-              <FolderOpen size={14} /> Log folder
-            </button>
-          )}
+          {/* the filter and the button side by side, the same height */}
+          <div style={{ display: 'flex', alignItems: 'stretch', gap: 8, marginBottom: 14 }}>
+            <select class="select" style={{ width: 160, height: 'auto' }} value={filter} onChange={(e) => setFilter((e.currentTarget as HTMLSelectElement).value as 'all' | 'errors')}>
+              <option value="all">All</option>
+              <option value="errors">Errors only</option>
+            </select>
+            {info.value && (
+              <button class="btn" onClick={() => api.openPath(`${info.value!.dataDir}/logs`)}>
+                <FolderOpen size={14} /> Log folder
+              </button>
+            )}
+          </div>
         </div>
 
         {running.length > 0 && (

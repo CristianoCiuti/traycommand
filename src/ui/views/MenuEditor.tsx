@@ -7,6 +7,7 @@ function describe(e: MenuEntry): string {
   const parts: string[] = [];
   const run = typeof e.action === 'string' ? e.action : e.action?.run;
   if (e.menu?.length) parts.push(`${e.menu.length} ${e.menu.length === 1 ? 'item' : 'items'}`);
+  if (e.items) parts.push(e.inline ? 'entries from a command, in this menu' : 'entries from a command');
   if (e.hotkey) parts.push(`⌨ ${e.hotkey}`);
   if (e.schedules?.some((x) => !x.disabled)) parts.push('⏱ scheduled');
   if (run) parts.push(run.split('\n')[0]!);

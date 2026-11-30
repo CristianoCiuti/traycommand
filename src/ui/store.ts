@@ -1,4 +1,4 @@
-import { computed, signal } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import type { AppInfo, EntryStatus, ExecutionLog, HotkeyStatus, OpenImportResult, SecretChange, SecretsInfo, SkillsInfo, UpdateInfo } from '../shared/api';
 import { type Config, type MenuEntry, type MenuNode, type Tray, isSeparator, parseConfig, type ConfigIssue, type Style, STYLES } from '../shared/config';
 
@@ -71,6 +71,48 @@ window.addEventListener('hashchange', () => {
   const target = resolveRoute(raw);
   if (target !== raw) location.hash = target;
   route.value = target;
+});
+
+/**
+ * Every entry opened is a step of the window history, like the tabs: the back and forward buttons of the mouse
+ * and Alt+Left / Alt+Right go through trays, menus and sub menus too. Each step keeps where the editor was scrolled.
+ */
+type Step = { sel?: number[]; scroll?: number };
+let restoring = false;
+/** Where to scroll the entry editor once it is drawn (going back to an entry seen before). */
+export const pendingScroll = signal<number | undefined>(undefined);
+const editorScroll = () => document.querySelector<HTMLElement>('.editor-scroll');
+effect(() => {
+  const sel = selection.value;
+  if (restoring || !sel.length) return;
+  const step = history.state as Step | null;
+  if (step?.sel?.join('.') === sel.join('.')) return;
+  if (!step?.sel) {
+    history.replaceState({ ...step, sel, scroll: 0 }, '');
+    return;
+  }
+  history.replaceState({ ...step, scroll: editorScroll()?.scrollTop ?? 0 }, '');
+  history.pushState({ sel, scroll: 0 }, '');
+});
+window.addEventListener('popstate', (e) => {
+  const step = e.state as Step | null;
+  if (!step?.sel) return;
+  // an entry deleted since: the menu that held it
+  let sel = step.sel;
+  while (sel.length && !entryAt(draft.peek(), sel)) sel = sel.slice(0, -1);
+  if (!sel.length) return;
+  restoring = true;
+  pendingScroll.value = sel.length === step.sel.length ? step.scroll : 0;
+  selection.value = sel;
+  restoring = false;
+  if (sel !== step.sel) history.replaceState({ sel, scroll: 0 }, '');
+});
+window.addEventListener('keydown', (e) => {
+  if (!e.altKey || e.ctrlKey || e.shiftKey || e.metaKey) return;
+  if (e.key === 'ArrowLeft') history.back();
+  else if (e.key === 'ArrowRight') history.forward();
+  else return;
+  e.preventDefault();
 });
 
 let toastTimer: number | undefined;

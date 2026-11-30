@@ -2,6 +2,15 @@
 
 Full release notes and downloads are on the [GitHub releases page](https://github.com/CristianoCiuti/traycommand/releases).
 
+## 2.18.0 — an editor easier to find your way in
+
+- **A bar over the entry**, always in view while it scrolls, in the style of each look: the head of the entry (the menus that hold it, icon, name, id, state, *Visible*, *Enabled*, duplicate and delete), which shrinks to one row once you scroll and grows back at the top, and a chip for each part in use of the entry (*Click*, *State*, *Shortcut*, *Schedule (4)*, *Menu (3)*…). The chip of the card you are looking at lights up; a click opens that card and brings it up.
+- **Back and forward** (the buttons of the mouse, <kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>Alt</kbd>+<kbd>→</kbd>) go through trays, menus and sub menus, not only the pages, and bring each entry back where it was scrolled.
+- **The same switch on every card that is an option**: Click, Turn off, Right click, Keyboard shortcut, Schedule and Enabled when have the switch the state and the entries from a command already had, instead of *Add action* / *Remove*, a key recorder in the header or a card always open. Turning off a card that holds something asks first.
+- **Cards that close**, with what they hold in one line when closed (*Get-Process outlook · checked every 30 s*, *4 schedules (1 paused) · Next run …*). An entry opens with its first card in use open.
+- **The options of an action in groups**: Run, Notifications, Confirmation, Run other entries. Each **value asked** is one row that opens to change it.
+- **Hidden and disabled**: no more *hidden* / *disabled* pills next to the eye: the crossed eye (always in view in the menu, a click shows the entry again), the ⊘ icon and a dimmed row say it. The name of a menu entry is no longer cut short by what follows it.
+
 ## 2.17.3 — the select that filters looks like a select
 
 - The `select` that filters as you type no longer has a search field always in view above its list: closed, it looks like the other selects (the choice and an arrow). A click or <kbd>↓</kbd> opens the list; typing takes the place of the choice shown and filters it; the arrows move; <kbd>Enter</kbd> takes the highlighted choice and closes the list, <kbd>Enter</kbd> again runs; <kbd>Esc</kbd> closes the list without cancelling the form. Only the list scrolls, not the form around it. In the editor the option is now called **Filter as you type**.

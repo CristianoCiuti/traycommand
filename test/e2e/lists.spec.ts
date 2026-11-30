@@ -1,5 +1,6 @@
 import { _electron as electron, expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
 import { closeApp, editorWindow } from './support/windows';
+import { openCard } from './support/editor';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -191,11 +192,13 @@ test('drag to reorder: run before, run after, inputs, alert buttons and menu ent
   await save();
   expect(saved().action.inputs.map((x: { name: string }) => x.name)).toEqual(['SECOND', 'FIRST']);
 
+  await openCard(page, 'card-schedule');
   await page.getByTestId('card-schedule').scrollIntoViewIfNeeded();
   await page.getByTestId('alert-choice-grip-0-2').dragTo(page.getByTestId('alert-choice-grip-0-0'));
   await save();
   expect(saved().schedules[0].alert.choices.map((x: { label: string }) => x.label)).toEqual(['Later', 'Yes', 'No']);
 
+  await openCard(page, 'card-menu');
   const grips = page.getByTestId('card-menu').getByTestId('menu-grip');
   await grips.nth(3).dragTo(grips.nth(0));
   await shot(page.getByTestId('card-menu'), '44-menu-handles');
@@ -204,7 +207,7 @@ test('drag to reorder: run before, run after, inputs, alert buttons and menu ent
 });
 
 test('enabled when: all / any of several toggles, with groups', async () => {
-  const card = page.getByTestId('card-enabled-when');
+  const card = await openCard(page, 'card-enabled-when');
   const summary = card.getByTestId('enabled-when-summary');
   await expect(summary).toContainText('VPN is ON and (Proxy is ON or Server is OFF)');
   // the group: Server ON instead of OFF, then "all" instead of "any"
@@ -356,6 +359,7 @@ test('the choices of a select: one row each, Enter adds the next one, the defaul
   const action = page.getByTestId('action');
   // the second value asked becomes a choice
   const i = 1;
+  await action.getByTestId(`input-open-${i}`).click();
   await action.getByTestId(`input-type-${i}`).selectOption('select');
   const list = action.getByTestId(`input-options-${i}`);
   await list.getByTestId(`input-options-${i}-add`).click();

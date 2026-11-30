@@ -1,5 +1,6 @@
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import { closeApp, editorWindow } from './support/windows';
+import { openCard } from './support/editor';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -51,7 +52,10 @@ test('lists trays with state, hidden badge and icons', async () => {
   test.setTimeout(120_000);
   const rows = page.getByTestId('tray-row');
   await expect(rows).toHaveCount(4);
-  await expect(rows.nth(3)).toContainText('hidden');
+  // hidden: the crossed eye and a dimmed row, no pill
+  await expect(rows.nth(3)).toHaveClass(/dimmed/);
+  await expect(rows.nth(3).getByTestId('row-toggle-hidden')).toHaveAttribute('title', /^Hidden/);
+  await expect(rows.nth(3).locator('.pill')).toHaveCount(0);
   await expect(rows.nth(0)).toContainText('OFF', { timeout: 75_000 });
   await expect(rows.nth(1)).toContainText('OFF');
   await shot('01-trays');
@@ -111,6 +115,7 @@ test('test button runs the script and shows the output', async () => {
 
 test('state check test shows ON/OFF', async () => {
   await page.getByTestId('tray-row').nth(1).click();
+  await openCard(page, 'card-state');
   await page.getByTestId('state-test').click();
   await expect(page.getByTestId('test-output').last()).toContainText('State: OFF');
 });

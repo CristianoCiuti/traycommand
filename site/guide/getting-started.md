@@ -45,7 +45,7 @@ The first time, TrayCommand creates a configuration file with a sample tray call
 1. Click the TrayCommand icon in the tray and choose **Open TrayCommand**.
 2. On the **Trays** page click **+** (New tray).
 3. Give it a name (shown as tooltip) and an `id`, and pick an icon.
-4. In the **Click** card click **Add action** and write a script, for example:
+4. Turn on the switch of the **Click** card and write a script, for example:
 
    ::: code-group
    ```powershell [Windows (PowerShell)]

@@ -1,6 +1,6 @@
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
-import { X } from 'lucide-preact';
+import { ChevronDown, ChevronRight, X } from 'lucide-preact';
 import { api } from '../store';
 
 export function Switch(props: { checked: boolean; onChange: (v: boolean) => void; label?: ComponentChildren; hint?: ComponentChildren; disabled?: boolean; testId?: string }) {
@@ -28,19 +28,46 @@ export function Field(props: { label: ComponentChildren; hint?: ComponentChildre
   );
 }
 
-export function Card(props: { title: ComponentChildren; desc?: ComponentChildren; icon?: ComponentChildren; actions?: ComponentChildren; children?: ComponentChildren; testId?: string }) {
+/**
+ * A card of the editor. With `onToggle` it opens and closes from its head: closed, it shows `summary` (what it
+ * holds, in one line) in place of `desc` (what it is for).
+ */
+export function Card(props: {
+  title: ComponentChildren;
+  desc?: ComponentChildren;
+  icon?: ComponentChildren;
+  actions?: ComponentChildren;
+  children?: ComponentChildren;
+  testId?: string;
+  open?: boolean;
+  onToggle?: () => void;
+  summary?: string;
+  section?: string;
+}) {
+  const closable = !!props.onToggle;
+  const shown = props.children && (!closable || props.open);
+  // a click on the head opens or closes the card, except on what it holds (a switch, a button)
+  const onHead = (e: MouseEvent) => {
+    if (!closable || (e.target as HTMLElement).closest('button:not(.card-chev), input, select, label, a, textarea')) return;
+    props.onToggle!();
+  };
   return (
-    <section class={`card${props.children ? '' : ' collapsed'}`} data-testid={props.testId}>
-      <div class="card-head">
+    <section class={`card${shown ? '' : ' collapsed'}${closable ? ' closable' : ''}`} data-testid={props.testId} data-section={props.section} data-open={closable ? String(!!props.open) : undefined}>
+      <div class="card-head" onClick={onHead}>
+        {closable && (
+          <button class="card-chev" aria-expanded={!!props.open} aria-label={props.open ? 'Close' : 'Open'} data-testid={props.testId ? `${props.testId}-chev` : undefined}>
+            {props.open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+          </button>
+        )}
         <h3>
           {props.icon}
           {props.title}
         </h3>
-        {props.desc && <span class="desc">{props.desc}</span>}
+        {closable && !props.open && props.summary ? <span class="card-sum">{props.summary}</span> : props.desc && <span class="desc">{props.desc}</span>}
         <span class="spacer" />
         {props.actions}
       </div>
-      {props.children}
+      {shown && props.children}
     </section>
   );
 }

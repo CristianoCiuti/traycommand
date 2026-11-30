@@ -7,14 +7,27 @@ Open it from the TrayCommand tray icon → **Open TrayCommand**. It has five pag
 The left column lists your trays:
 
 - a live **ON / OFF** pill for toggles (and **running** while an action runs),
-- the **eye** button hides or shows a tray without deleting it,
+- the **eye** button hides or shows a tray without deleting it: a hidden tray has the crossed eye and a dimmed row, a disabled one the ⊘ icon,
 - drag the handle to **reorder** trays (lists whose order matters can be reordered by dragging everywhere: menu entries, **Run before**, **Run after**, the values asked by an action and the buttons of an alert, each by its handle ⋮⋮),
 - the search box filters by label or id,
 - **+** creates a new tray.
 
-Select a tray to edit it on the right. The header has the icon picker, the label, the `id`, and the **Visible / Hidden**, **Enabled / Disabled** and **Delete** buttons.
+Select a tray to edit it on the right.
+
+### The bar over the entry
+
+A bar stays at the top while the entry scrolls under it:
+
+- **the head of the entry**: the menus that hold it (click one to open it), the icon picker, the label, the `id`, its ON / OFF state, and the **Visible / Hidden**, **Enabled / Disabled**, **Duplicate** and **Delete** buttons. Once you scroll, the head shrinks to one row (icon, menus › name, `id`, state, the same buttons); a click on the icon or the name brings you back to the top, where they can be changed;
+- **the parts in use** of the entry, one chip each (*Click*, *State*, *Shortcut*, *Schedule (4)*, *Menu (3)*…): the chip of the card you are looking at lights up, a click opens that card and brings it up.
+
+Each entry you open is a step back: the **back** and **forward** buttons of the mouse, and <kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>Alt</kbd>+<kbd>→</kbd>, go through trays, menus and sub menus as well as pages, and bring each entry back where it was scrolled, with the same cards open. An entry deleted since opens the menu that held it.
 
 ### Editor cards
+
+Each card that is an option of the entry has a **switch** in its header: on, the card opens with its fields; off, it is a single closed row. Turning off a card that holds something (a script, a check, schedules, keys) asks first.
+
+A card in use opens and closes from its header (or the arrow on its left). Closed, it shows what it holds in one line, e.g. *Get-Process outlook · checked every 30 s* or *4 schedules (1 paused) · Next run …*. Opening an entry opens its first card in use; the others stay closed with their summary.
 
 | Card | What it sets |
 | --- | --- |
@@ -22,13 +35,20 @@ Select a tray to edit it on the right. The header has the icon picker, the label
 | **On / Off state** | The switch turns the entry into a toggle: check script, ON/OFF patterns, interval, shell, icon and name when OFF, notifications. |
 | **Turn off** | Only for toggles: the `offAction` run on click while ON. |
 | **Right click** | Only for trays: the `rightAction`. Without it, right click opens the menu. |
-| **Keyboard shortcut** | A global [shortcut](./launcher#shortcuts-for-entries): click it and press the keys. |
+| **Keyboard shortcut** | A global [shortcut](./launcher#shortcuts-for-entries): turn it on, click **Keys** and press them. |
 | **Schedule** | [Runs at set times](./schedules), at an interval or at startup, with the next run in the card header. |
-| **Menu** / **Sub menu** | The entries of the menu: add **Item**, **Sub menu** or **Separator**; move up/down, hide, duplicate, delete. Click an entry to edit it; breadcrumbs bring you back. |
+| **Menu** / **Sub menu** | Always there (no switch): the entries of the menu. Add **Item**, **Sub menu** or **Separator**; move up/down, hide, duplicate, delete. A hidden entry shows the crossed eye (click it to show the entry again), a disabled one the ⊘ icon. Click an entry to edit it; the bar above brings you back. |
 | **Entries from a command** | A menu made of the lines a command prints ([items](./concepts#entries-made-by-a-command)): the command, when it runs again, folders, icon of each entry, **In the menu around it**, what each entry runs. **Test command** shows the list as it will be. |
 | **Enabled when** | Follow other toggles: clickable only while they are ON or OFF, all of them (**All (and)**), any of them (**Any (or)**) or groups of both. The result is written in words underneath. |
 
-Each action editor has the **Script** box, the values to [ask before running](./inputs) (**Ask for a value**) and, under the advanced options, shell, working folder, timeout, notification, confirmation text and the text of its button, **Run in a visible terminal**, **Run as administrator**, environment variables, and the composed actions **Run before**, **Run together** and **Run after**.
+Each action editor has the **Script** box, the values to [ask before running](./inputs) (**Ask for a value**) and the **Options**, in groups:
+
+- **Run**: shell, working folder, timeout, **Run in a visible terminal**, **Run as administrator**, environment variables;
+- **Notifications**: on success and on error, their text and what a click on them runs;
+- **Confirmation**: the question asked before running and the text of its button;
+- **Run other entries**: the composed actions **Run before**, **Run together** and **Run after**.
+
+Each value asked is one row (name, label, type): the arrow on its left opens it to change its choices, default and the rest. A value just added is open.
 
 While you edit a script, a folder, a label or a message, the [variables](./variables) it can use appear under it as chips (a click inserts `${NAME}` at the cursor), and a `${NAME}` without a value there is pointed out.
 

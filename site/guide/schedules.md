@@ -2,7 +2,7 @@
 
 Any entry can run by itself: at set times, at an interval, when TrayCommand starts, or when files appear in a folder, optionally only in a time window, only if a check passes, and after asking you with an alert. Schedules live inside TrayCommand: no Task Scheduler, no cron daemon, nothing to clean up.
 
-In the editor, open the entry and click **Add schedule** in the **Schedule** card. The card shows when the next runs are; the tray tooltip shows the next one too.
+In the editor, open the entry and turn on the switch of the **Schedule** card (it adds a first schedule; **Add schedule** adds more). The card shows when the next runs are; the tray tooltip shows the next one too.
 
 ```json
 {

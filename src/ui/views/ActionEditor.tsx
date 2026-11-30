@@ -1,4 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import { ChevronDown, ChevronRight, CirclePlay, Loader2, Plus, ShieldAlert, X, GripVertical } from 'lucide-preact';
 import { afterParts, confirmTexts, type Action, type ActionInput, type AfterRef, type AfterWhen, type Shell } from '../../shared/config';
 import type { TestResult } from '../../shared/api';
@@ -380,6 +381,7 @@ export function ActionEditor(props: { value: ActionInput | undefined; onChange: 
       <TestOutput result={result} running={running} />
       {open && (
         <>
+          <OptGroup title="Run">
           <div class="grid3">
             <Field label="Shell">
               <ShellSelect value={action.shell} onChange={(shell) => change({ shell })} />
@@ -401,6 +403,34 @@ export function ActionEditor(props: { value: ActionInput | undefined; onChange: 
               </Field>
             </div>
           )}
+          <div class="grid2">
+            <Switch checked={!!action.terminal} onChange={(v) => change({ terminal: v || undefined })} label="Run in a visible terminal" hint="The window stays open after the script ends" />
+            <Switch checked={!!action.admin} onChange={(v) => change({ admin: v || undefined })} label="Run as administrator" hint="UAC prompt on every run; enable it in Settings first" />
+          </div>
+          <Field label="Environment variables" hint="One per line: NAME=value. The safest way to give a secret to a script: TOKEN=${TOKEN}, then $env:TOKEN in the script">
+            <VarField
+              multiline
+              code
+              rows={2}
+              scope={scope}
+              testId={tid('env')}
+              value={Object.entries(action.env ?? {})
+                .map(([k, v]) => `${k}=${v}`)
+                .join('\n')}
+              onInput={(text) => {
+                const env = Object.fromEntries(
+                  text
+                    .split('\n')
+                    .map((l) => l.trim())
+                    .filter((l) => l.includes('='))
+                    .map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1)]),
+                );
+                change({ env: Object.keys(env).length ? env : undefined });
+              }}
+            />
+          </Field>
+          </OptGroup>
+          <OptGroup title="Notifications">
           <div class="grid2">
             <Field label="Notification on success" hint="Errors are always notified">
               <select
@@ -451,6 +481,8 @@ export function ActionEditor(props: { value: ActionInput | undefined; onChange: 
               testId={tid('notify-error-click')}
             />
           </div>
+          </OptGroup>
+          <OptGroup title="Confirmation">
           <div class="grid2">
             <Field label="Ask for confirmation" hint="Leave empty to run immediately; Enter runs, Esc cancels">
               <VarField value={confirm?.text ?? ''} scope={scope} placeholder="e.g. Reset the database?" onInput={(t) => change({ confirm: makeConfirm(t, confirm?.button ?? '') })} testId={tid('confirm')} />
@@ -459,46 +491,25 @@ export function ActionEditor(props: { value: ActionInput | undefined; onChange: 
               <VarField value={confirm?.button ?? ''} scope={scope} placeholder="Run" onInput={(b) => change({ confirm: makeConfirm(confirm?.text ?? '', b) })} testId={tid('confirm-button')} />
             </Field>
           </div>
-          <div class="grid2">
-            <Switch checked={!!action.terminal} onChange={(v) => change({ terminal: v || undefined })} label="Run in a visible terminal" hint="The window stays open after the script ends" />
-            <Switch checked={!!action.admin} onChange={(v) => change({ admin: v || undefined })} label="Run as administrator" hint="UAC prompt on every run; enable it in Settings first" />
-          </div>
-          <Field label="Environment variables" hint="One per line: NAME=value. The safest way to give a secret to a script: TOKEN=${TOKEN}, then $env:TOKEN in the script">
-            <VarField
-              multiline
-              code
-              rows={2}
-              scope={scope}
-              testId={tid('env')}
-              value={Object.entries(action.env ?? {})
-                .map(([k, v]) => `${k}=${v}`)
-                .join('\n')}
-              onInput={(text) => {
-                const env = Object.fromEntries(
-                  text
-                    .split('\n')
-                    .map((l) => l.trim())
-                    .filter((l) => l.includes('='))
-                    .map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1)]),
-                );
-                change({ env: Object.keys(env).length ? env : undefined });
-              }}
-            />
-          </Field>
+          </OptGroup>
+          <OptGroup title="Run other entries">
           <RefList title="Run before" hint="Actions of other entries, in order, before this script. Drag them by the handle to change the order." refs={action.before} onChange={(before) => change({ before })} ordered testId={tid('before')} />
           <RefList title="Run together" hint="Actions of other entries, in parallel with this script" refs={action.parallel} onChange={(parallel) => change({ parallel })} />
           <AfterList items={action.after} onChange={(after) => change({ after })} testId={tid('after')} />
+          </OptGroup>
         </>
       )}
     </div>
   );
 }
 
-export function AddActionButton(props: { label: string; onClick: () => void; testId?: string }) {
+/** A group of options with a title, so that a long list of fields reads in parts. */
+function OptGroup(props: { title: string; children: ComponentChildren }) {
   return (
-    <button class="btn sm" onClick={props.onClick} data-testid={props.testId}>
-      <Plus size={14} /> {props.label}
-    </button>
+    <div class="opt-group">
+      <div class="opt-group-title">{props.title}</div>
+      {props.children}
+    </div>
   );
 }
 

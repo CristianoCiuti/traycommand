@@ -102,7 +102,12 @@ test('pictures of every card', async () => {
       }
       await page.setViewportSize({ width: 1200, height: 900 });
     };
+    // every card open (an entry opens with its first card in use only)
+    const openAll = async () => {
+      for (const c of await page.locator('section.card[data-open="false"]').all()) await c.locator('.card-chev').click();
+    };
     const openOptions = async () => {
+      await openAll();
       for (const b of await page.getByRole('button', { name: /^Options/ }).all()) if ((await b.getAttribute('aria-expanded')) !== 'true') await b.click().catch(() => undefined);
     };
 
@@ -113,6 +118,7 @@ test('pictures of every card', async () => {
     for (const name of ['Toggle', 'Generated']) {
       await page.getByTestId('tab-trays').click();
       await page.getByTestId('tray-row').nth(0).click();
+      await openAll();
       await page.getByTestId('card-menu').getByText(name, { exact: true }).click();
       await openOptions();
       await cards(`entry-${name.toLowerCase()}`);

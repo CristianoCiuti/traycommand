@@ -258,7 +258,6 @@ input::-webkit-datetime-edit-year-field:focus { background: var(--yellow); color
 .tray-row.selected .pill.off, .tray-row.selected .pill.muted { background: #fff; color: var(--on-color); }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
-.editor { overflow-y: auto; min-height: 0; }
 .editor-inner { max-width: 920px; margin: 0 auto; padding: 22px 30px 110px; display: flex; flex-direction: column; gap: 22px; }
 .crumbs { display: flex; align-items: center; gap: 4px; color: var(--text-2); font-size: 12.5px; flex-wrap: wrap; font-weight: 600; }
 .crumbs button {
@@ -529,7 +528,7 @@ input::-webkit-datetime-edit-year-field:focus { background: var(--yellow); color
   border: var(--bw) solid var(--ink); border-radius: var(--radius); padding: 11px 12px; display: flex; flex-direction: column; gap: 10px;
   background: var(--panel-2); box-shadow: var(--shadow-md);
 }
-.input-def-head { display: grid; grid-template-columns: 14px 150px 1fr 130px 210px; gap: 8px; align-items: center; }
+.input-def-head { display: grid; grid-template-columns: 14px 16px 150px 1fr 130px 196px; gap: 8px; align-items: center; }
 .input-def-head .name { font-weight: 700; }
 .input-def-acts { display: flex; gap: 2px; align-items: center; justify-content: flex-end; min-width: 0; }
 .input-def-acts .chip-btn { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
@@ -699,3 +698,59 @@ label.xfer-row { cursor: pointer; }
 .json-editor { display: flex; flex-direction: column; }
 .json-editor > *, .json-editor textarea { flex: 1; height: 100%; min-height: 0; box-sizing: border-box; }
 .json-editor textarea { resize: none; }
+
+/* ---------- entry editor: the fixed bar (path and parts), closable cards, groups of options ---------- */
+.editor { overflow: hidden; min-height: 0; display: flex; flex-direction: column; }
+.editor > .empty { flex: 1; height: auto; }
+/* both keep the room of a scroll bar: the bar lines up with the cards under it */
+.editor-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; }
+.entry-bar-wrap { flex: none; overflow: hidden; scrollbar-gutter: stable; }
+.entry-bar { display: flex; flex-direction: column; gap: 8px; }
+.section-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.section-chip { cursor: pointer; white-space: nowrap; }
+.card.closable > .card-head { cursor: pointer; }
+.card-chev { border: 0; background: none; padding: 0; margin: 0 -3px 0 -4px; display: inline-flex; color: var(--text-3); cursor: pointer; flex: none; }
+.card-chev:hover, .card.closable > .card-head:hover .card-chev { color: var(--accent); }
+.card-head h3 { flex: none; }
+.card-sum { color: var(--text-2); font: 12px/1.3 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.opt-group { display: flex; flex-direction: column; gap: 12px; }
+.opt-group-title { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.opt-group-title::after { content: ''; flex: 1; }
+.input-chev { border: 0; background: none; padding: 0; display: inline-flex; color: var(--text-3); cursor: pointer; }
+.input-chev:hover { color: var(--accent); }
+.menu-row .name span.t { flex-shrink: 0; max-width: 55%; }
+.menu-row[data-dimmed] .ico, .menu-row[data-dimmed] .name > .t, .menu-row[data-dimmed] .name > .meta, .menu-row[data-dimmed] .name > .pill { opacity: 0.5; }
+.menu-row .name .flag { flex: none; }
+/* a band across the editor, the colour of the column of trays, closed by the thick black line of the look */
+.entry-bar-wrap { background: var(--panel-2); border-bottom: var(--bw-lg) solid var(--ink); }
+.entry-bar-in { max-width: 920px; margin: 0 auto; padding: 11px 30px 12px; }
+.section-chip {
+  font-family: var(--ui); font-size: 12px; font-weight: 700; color: var(--text); padding: 3px 11px; min-height: 26px;
+  border: var(--bw-sm) solid var(--ink); border-radius: var(--radius-pill); background: var(--panel-2); box-shadow: var(--shadow-sm);
+  transition: transform 0.07s ease-out, box-shadow 0.07s ease-out;
+}
+.section-chip:hover { background: var(--yellow); color: var(--on-color); transform: translate(-1px, -1px); }
+.section-chip:active { transform: translate(2px, 2px); box-shadow: none; }
+.section-chip.active { background: var(--yellow); color: var(--on-color); }
+.card-chev { color: var(--text); }
+.card-chev svg { stroke-width: 2.6; }
+.opt-group-title { font-family: var(--ui); font-size: 11.5px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
+.opt-group-title::after { border-top: var(--bw) solid var(--ink); }
+/* the entry shown, lined up with the links before it */
+.crumbs > span { padding: 1px calc(7px + var(--bw-sm)); }
+
+/* ---------- the head of the entry in the bar: large at the top, one row once scrolled ---------- */
+@keyframes bar-in { from { opacity: 0; } to { opacity: 1; } }
+.entry-bar .entry-head, .bar-row { animation: bar-in 0.16s ease-out; }
+.entry-bar > .crumbs { margin-bottom: -4px; }
+.head-buttons { display: flex; gap: 6px; align-items: center; flex: none; }
+.id-line input { field-sizing: content; min-width: 2ch; width: auto; max-width: 100%; }
+.bar-row { display: flex; align-items: center; gap: 10px; min-height: 32px; min-width: 0; }
+.bar-row .crumbs { flex: none; flex-wrap: nowrap; }
+.bar-name { border: 0; background: none; padding: 0; cursor: pointer; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.bar-row .spacer { flex: 1; }
+.bar-icon { flex: none; padding: 0; cursor: pointer; font: inherit; }
+.bar-id { font: 12px var(--mono); color: var(--text-3); white-space: nowrap; }
+.bar-sep { border-top: var(--bw-sm) dashed var(--line); }
+.bar-name { font-family: var(--display); font-weight: 900; font-size: 16px; letter-spacing: -0.02em; }
+.bar-name:hover { color: var(--accent); }

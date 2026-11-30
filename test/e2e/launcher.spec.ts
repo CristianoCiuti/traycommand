@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { closeApp } from './support/windows';
+import { openCard, turnOnCard } from './support/editor';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
@@ -258,6 +259,7 @@ test('editor: inputs, shortcut and schedule of an entry', async () => {
   await editor.getByTestId('tray-row').nth(0).click();
   await expect(editor.getByTestId('action-inputs')).toBeVisible();
   await expect(editor.getByTestId('input-name-0')).toHaveValue('BRANCH');
+  await openCard(editor, 'card-hotkey');
   await expect(editor.getByTestId('entry-hotkey')).toContainText('F10');
   await shot(editor, '25-editor-inputs');
   // record a new shortcut with the keyboard
@@ -265,8 +267,8 @@ test('editor: inputs, shortcut and schedule of an entry', async () => {
   await editor.keyboard.press('Control+Alt+Shift+F8');
   await expect(editor.getByTestId('entry-hotkey')).toContainText('F8');
   await expect(editor.getByTestId('savebar')).toBeVisible();
-  // add a schedule at set times
-  await editor.getByTestId('add-schedule').click();
+  // a schedule at set times: the switch of the card adds the first one
+  await editor.getByTestId('toggle-schedule').click();
   await expect(editor.getByTestId('schedule')).toHaveCount(1);
   await editor.getByTestId('card-schedule').scrollIntoViewIfNeeded();
   await shot(editor, '26-editor-schedule');
@@ -355,11 +357,13 @@ test('shortcuts can be removed: an entry and the launcher', async () => {
   await editor.bringToFront();
   await editor.getByTestId('tab-trays').click();
   await editor.getByTestId('tray-row').nth(0).click();
+  await openCard(editor, 'card-hotkey');
   // the × button removes the shortcut of the entry
   await editor.getByTestId('entry-hotkey').locator('.hotkey-clear').click();
   await expect(editor.getByTestId('entry-hotkey')).not.toContainText('F8');
   // Delete on the focused field removes the shortcut of the menu tray
   await editor.getByTestId('tray-row').nth(1).click();
+  await openCard(editor, 'card-hotkey');
   await editor.getByTestId('entry-hotkey').focus();
   await editor.keyboard.press('Delete');
   await expect(editor.getByTestId('entry-hotkey')).not.toContainText('F9');
@@ -397,6 +401,7 @@ test('editor: run an entry when files appear in a folder, in a time window', asy
   await editor.bringToFront();
   await editor.getByTestId('tab-trays').click();
   await editor.getByTestId('tray-row').nth(2).click();
+  await openCard(editor, 'card-schedule');
   await editor.getByTestId('card-schedule').scrollIntoViewIfNeeded();
   await editor.getByTestId('schedule-mode-0').selectOption('watch');
   await editor.getByTestId('watch-path-0').fill('${env:TC_OUT}/inbox');
@@ -423,6 +428,7 @@ test('editor: run an entry when files appear in a folder, in a time window', asy
   await expect(editor.getByText('file watch').first()).toBeVisible();
   await editor.getByTestId('tab-trays').click();
   await editor.getByTestId('tray-row').nth(2).click();
+  await openCard(editor, 'card-schedule');
   await editor.getByTestId('card-schedule').scrollIntoViewIfNeeded();
 
   // a time window that is closed now: the watch waits
@@ -612,6 +618,7 @@ test('editor: only if a check passes, and an alert with buttons', async () => {
   await editor.bringToFront();
   await editor.getByTestId('tab-trays').click();
   await editor.getByTestId('tray-row').nth(2).click();
+  await openCard(editor, 'card-schedule');
   await editor.getByTestId('card-schedule').scrollIntoViewIfNeeded();
   const before = await editor.getByTestId('schedule').count();
   await editor.getByTestId('add-schedule').click();
@@ -679,6 +686,7 @@ test('editor: a notification whose click runs a button; a shortcut that asks fir
 
   // the shortcut of "Deploy app" asks first, with its own texts
   await editor.getByTestId('tray-row').nth(0).click();
+  await turnOnCard(editor, 'card-hotkey', 'toggle-hotkey');
   await editor.getByTestId('card-hotkey').scrollIntoViewIfNeeded();
   // a shortcut of its own (an earlier test may have removed it)
   await editor.getByTestId('entry-hotkey').click();

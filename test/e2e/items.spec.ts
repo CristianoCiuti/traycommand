@@ -1,5 +1,6 @@
 import { _electron as electron, expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
 import { closeApp, editorWindow } from './support/windows';
+import { openCard } from './support/editor';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -247,6 +248,7 @@ test('the editor: Entries from a command, with the preview of the list', async (
   const openAllApps = async () => {
     await page.getByTestId('tab-trays').click();
     await page.getByTestId('tray-row').nth(0).click();
+    await openCard(page, 'card-menu');
     await page.getByTestId('card-menu').getByText('All apps', { exact: true }).click();
   };
   await openAllApps();

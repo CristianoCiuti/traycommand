@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from 'lucide-preact';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, GripVertical, Plus, Trash2 } from 'lucide-preact';
 import type { Input } from '../../shared/config';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Field, Switch, moveItem, useReorder } from '../components/ui';
@@ -98,8 +98,16 @@ export function InputsEditor(props: { value: Input[] | undefined; onChange: (v: 
     next[i] = merged;
     set(next);
   };
-  const move = (i: number, d: -1 | 1) => set(moveItem(inputs, i, i + d));
-  const reorder = useReorder((from, to) => set(moveItem(inputs, from, to)));
+  // each value is a row, opened to change it: closed at first, open when just added
+  const [opened, setOpened] = useState<boolean[]>([]);
+  const isOpen = (i: number) => !!opened[i];
+  const flip = (i: number) => setOpened(inputs.map((_, j) => (j === i ? !isOpen(j) : isOpen(j))));
+  const moveTo = (from: number, to: number) => {
+    set(moveItem(inputs, from, to));
+    setOpened(moveItem(inputs.map((_, j) => isOpen(j)), from, to));
+  };
+  const move = (i: number, d: -1 | 1) => moveTo(i, i + d);
+  const reorder = useReorder(moveTo);
 
   return (
     <div class="inputs-editor" data-testid={props.testId}>
@@ -107,11 +115,14 @@ export function InputsEditor(props: { value: Input[] | undefined; onChange: (v: 
         const used = props.script.includes(`\${${input.name}}`);
         const type = input.type ?? 'text';
         return (
-          <div class={`input-def sortable${reorder.over === i ? ' drag-over' : ''}`} {...reorder.slot(i)}>
+          <div class={`input-def sortable${isOpen(i) ? '' : ' closed'}${reorder.over === i ? ' drag-over' : ''}`} {...reorder.slot(i)} data-testid={`input-def-${i}`}>
             <div class="input-def-head">
               <span class="handle grab" {...reorder.grip(i)} data-testid={`input-grip-${i}`}>
                 <GripVertical size={14} />
               </span>
+              <button class="input-chev" onClick={() => flip(i)} aria-expanded={isOpen(i)} aria-label={isOpen(i) ? 'Close' : 'Open'} data-testid={`input-open-${i}`}>
+                {isOpen(i) ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+              </button>
               <input
                 class="input mono name"
                 value={input.name}
@@ -137,11 +148,20 @@ export function InputsEditor(props: { value: Input[] | undefined; onChange: (v: 
                 <button class="btn ghost sm icon" disabled={i === inputs.length - 1} onClick={() => move(i, 1)} aria-label="Move down">
                   <ArrowDown size={13} />
                 </button>
-                <button class="btn ghost sm icon danger" onClick={() => set(inputs.filter((_, j) => j !== i))} aria-label="Remove input">
+                <button
+                  class="btn ghost sm icon danger"
+                  onClick={() => {
+                    set(inputs.filter((_, j) => j !== i));
+                    setOpened(inputs.map((_, j) => isOpen(j)).filter((_, j) => j !== i));
+                  }}
+                  aria-label="Remove input"
+                >
                   <Trash2 size={13} />
                 </button>
               </span>
             </div>
+            {isOpen(i) && (
+            <>
             {type === 'checkbox' ? null : type === 'select' ? (
               <>
                 <Field label="Choices" hint="The value given to the script, and the text shown (empty = the value). Enter adds the next one; drag the handle to change the order.">
@@ -207,11 +227,18 @@ export function InputsEditor(props: { value: Input[] | undefined; onChange: (v: 
               {type !== 'password' && <Switch checked={input.remember !== false} onChange={(v) => update(i, { remember: v ? undefined : false })} label="Propose the last value" />}
               {type === 'password' && <span class="hint">Never remembered, hidden in the activity log</span>}
             </div>
+            </>
+            )}
           </div>
         );
       })}
       <div class="row" style={{ alignItems: 'center' }}>
-        <button class="btn sm" onClick={() => set([...inputs, { name: nextName(inputs) }])} data-testid={props.testId ? `${props.testId}-add` : undefined}>
+        <button
+          class="btn sm"
+          onClick={() => {
+            set([...inputs, { name: nextName(inputs) }]);
+            setOpened([...inputs.map((_, j) => isOpen(j)), true]);
+          }} data-testid={props.testId ? `${props.testId}-add` : undefined}>
           <Plus size={14} /> Ask for a value
         </button>
         <span class="hint">

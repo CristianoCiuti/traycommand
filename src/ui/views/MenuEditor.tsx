@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronRight, Copy, Eye, EyeOff, FolderPlus, GripVertical, Minus, Plus, Trash2, ToggleRight } from 'lucide-preact';
+import { ArrowDown, ArrowUp, Ban, ChevronRight, Copy, Eye, EyeOff, FolderPlus, GripVertical, Minus, Plus, Trash2, ToggleRight } from 'lucide-preact';
 import { type MenuEntry, type MenuNode, isSeparator } from '../../shared/config';
 import { draft, entryAt, mutate, selection, status, statusKey, uniqueId } from '../store';
 import { EntryIcon, useReorder } from '../components/ui';
@@ -13,6 +13,13 @@ function describe(e: MenuEntry): string {
   if (run) parts.push(run.split('\n')[0]!);
   return parts.join(' · ');
 }
+
+const toggleHidden = (path: number[]) =>
+  mutate((c) => {
+    const e = entryAt(c, path)!;
+    if (e.hidden) delete e.hidden;
+    else e.hidden = true;
+  });
 
 function Rows(props: { path: number[]; nodes: MenuNode[] }) {
   const move = (i: number, delta: number) =>
@@ -67,9 +74,11 @@ function Rows(props: { path: number[]; nodes: MenuNode[] }) {
             </button>
             {!isSeparator(node) && (
               <>
-                <button class="btn ghost sm icon" onClick={() => mutate((c) => { const e = entryAt(c, childPath)!; if (e.hidden) delete e.hidden; else e.hidden = true; })} title={node.hidden ? 'Show' : 'Hide'}>
-                  {node.hidden ? <EyeOff size={14} /> : <Eye size={14} />}
-                </button>
+                {!node.hidden && (
+                  <button class="btn ghost sm icon" onClick={() => toggleHidden(childPath)} title="Hide from the menu" data-testid="menu-hide">
+                    <Eye size={14} />
+                  </button>
+                )}
                 <button class="btn ghost sm icon" onClick={() => duplicate(i)} title="Duplicate">
                   <Copy size={14} />
                 </button>
@@ -91,7 +100,7 @@ function Rows(props: { path: number[]; nodes: MenuNode[] }) {
         const st = status.value.get(statusKey(childPath));
         return (
           <>
-            <div class={`menu-row${over(i)}`} {...reorder.slot(i)} style={node.hidden || node.disabled ? { opacity: 0.5 } : undefined} data-testid="menu-row">
+            <div class={`menu-row${over(i)}`} {...reorder.slot(i)} data-dimmed={node.hidden || node.disabled ? '' : undefined} data-testid="menu-row">
               {grip(i)}
               <span class="ico">
                 <EntryIcon path={node.icon} size={16} fallback={node.state ? <ToggleRight size={15} /> : node.menu ? <ChevronRight size={15} /> : <span class="dot" style={{ width: 5, height: 5 }} />} />
@@ -99,7 +108,24 @@ function Rows(props: { path: number[]; nodes: MenuNode[] }) {
               <span class="name" onClick={() => (selection.value = childPath)} title="Edit">
                 <span class="t">{node.label || '(no label)'}</span>
                 {st?.on !== undefined && <span class={`pill ${st.on ? 'on' : 'off'}`}>{st.on ? 'ON' : 'OFF'}</span>}
-                {node.hidden && <span class="pill muted">hidden</span>}
+                {node.disabled && (
+                  <span class="badge-icon flag" title="Disabled: greyed out, not clickable" data-testid="menu-disabled">
+                    <Ban size={13} />
+                  </span>
+                )}
+                {node.hidden && (
+                  <button
+                    class="btn ghost sm icon flag"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleHidden(childPath);
+                    }}
+                    title="Hidden: click to show it in the menu"
+                    data-testid="menu-show"
+                  >
+                    <EyeOff size={14} />
+                  </button>
+                )}
                 <span class="meta">{describe(node)}</span>
               </span>
               {acts}

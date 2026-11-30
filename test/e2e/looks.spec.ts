@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { closeApp, editorWindow } from './support/windows';
+import { openCard } from './support/editor';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
@@ -180,6 +181,7 @@ for (const look of LOOKS) {
     await expect(page.getByTestId('tray-row').first()).toContainText('OFF', { timeout: 20000 });
     await shot(page, look, '01-trays');
     await page.getByTestId('tray-row').nth(1).click();
+    await openCard(page, 'card-schedule');
     await page.locator('.schedule').first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
     await shot(page, look, '02-schedules');
     await page.getByTestId('schedule-alert-0').evaluate((e) => e.scrollIntoView({ block: 'start' }));
@@ -247,6 +249,7 @@ for (const look of LOOKS) {
     await page.getByTestId('tray-row').first().click();
     await shot(page, look, '08-dark');
     await page.getByTestId('tray-row').nth(1).click();
+    await openCard(page, 'card-schedule');
     await page.locator('.schedule').first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
     await shot(page, look, '11-schedules-dark');
     await page.getByTestId('tab-settings').click();

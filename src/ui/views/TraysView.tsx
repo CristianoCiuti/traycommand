@@ -1,15 +1,14 @@
 import { useState } from 'preact/hooks';
-import { CalendarClock, Eye, EyeOff, GripVertical, Keyboard, Plus, Search, Terminal } from 'lucide-preact';
+import { Ban, CalendarClock, Eye, EyeOff, GripVertical, Keyboard, Plus, Search, Terminal } from 'lucide-preact';
 import { isSeparator, type MenuNode } from '../../shared/config';
 import type { Tray } from '../../shared/config';
 import { activeStyle, draft, mutate, selection, status, uniqueId } from '../store';
 import { EntryIcon } from '../components/ui';
 import { EntryEditor } from './EntryEditor';
 
+/** ON / OFF or running; hidden and disabled are told by the icons next to it and by the dimmed row. */
 function trayStatusPill(tray: Tray, index: number) {
   const st = status.value.get(`trays[${index}]`);
-  if (tray.hidden) return <span class="pill muted">hidden</span>;
-  if (tray.disabled) return <span class="pill muted">disabled</span>;
   if (st?.busy) return <span class="pill busy">running</span>;
   if (tray.state && st?.on !== undefined)
     return (
@@ -148,7 +147,12 @@ export function TraysView() {
                   </span>
                 )}
                 {trayStatusPill(t, i)}
-                <button class="btn ghost sm icon" onClick={(e) => toggleHidden(i, e)} title={t.hidden ? 'Show in the tray' : 'Hide from the tray'} data-testid="row-toggle-hidden">
+                {t.disabled && (
+                  <span class="badge-icon flag" title="Disabled: greyed out, not clickable" data-testid="row-disabled">
+                    <Ban size={13} />
+                  </span>
+                )}
+                <button class={`btn ghost sm icon${t.hidden ? ' flag' : ''}`} onClick={(e) => toggleHidden(i, e)} title={t.hidden ? 'Hidden: click to show it in the tray' : 'Hide from the tray'} data-testid="row-toggle-hidden">
                   {t.hidden ? <EyeOff size={14} /> : <Eye size={14} />}
                 </button>
               </span>
@@ -159,7 +163,7 @@ export function TraysView() {
       </aside>
       <main class="editor">
         {selected.length && config.trays[selected[0]!] ? (
-          <EntryEditor path={selected} />
+          <EntryEditor key={selected.join('.')} path={selected} />
         ) : (
           <div class="empty">
             <div>

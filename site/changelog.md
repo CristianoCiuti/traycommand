@@ -2,6 +2,10 @@
 
 Full release notes and downloads are on the [GitHub releases page](https://github.com/CristianoCiuti/traycommand/releases).
 
+## 2.17.1 — aligned fields
+
+- In the **Entries from a command** card, the fields of what each entry runs (script, options, run before / after…) are aligned with the other fields of the card, without a second margin.
+
 ## 2.17.0 — menus made by a command, choices with a search field
 
 - **Entries made by a command** (`items`): a sub menu, or the menu of a tray, is made of the lines a command prints, all running the same action with the line as `${TC_ITEM}`. Lines can be `value<TAB>text`, `---` (separator) and `# text` (title); `folders` turns a path in the text into sub menus; `icon` gives each entry an icon from a path with `${TC_ITEM_LABEL}`; `"inline": true` puts the entries straight in the menu around them (e.g. favourite apps at the top of a tray menu). The command runs in the background at start-up, when saving and every `refresh` seconds: opening the menu never waits, unless `refreshOnOpen` says so, at most `wait` ms. A list that fails says so in the menu and in the Activity. The entries are in the launcher too, and show *…* and the badge while they run. Editor: **Entries from a command**, with **Test command** and a preview of the list. Docs: [entries made by a command](./guide/concepts#entries-made-by-a-command).

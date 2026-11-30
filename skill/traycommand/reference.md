@@ -122,7 +122,7 @@ Asked in a small keyboard-driven form before the action runs (from a click, the 
 | `options` | array of string or `{ "value", "label"? }` | — | Choices of a `select`. |
 | `optionsCommand` | string | — | Script whose output lines are the `select` choices (e.g. `git branch --format=%(refname:short)`); `value<TAB>text`, `---`, `# group title` allowed. |
 | `folders` | string | — | With `optionsCommand`: folder separator in the text (choices grouped by folder). |
-| `search` | boolean | > 10 choices | Search field that filters the choices; Enter runs with the first match. |
+| `search` | boolean | > 10 choices | The select filters as you type (looks like a normal select until typed in or opened). |
 | `optional` | boolean | `false` | Allow empty. |
 | `pattern` | string | — | Regex the whole value must match. |
 | `remember` | boolean | `true` | Propose the last value used. |

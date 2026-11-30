@@ -239,7 +239,7 @@ Values asked before an action runs. See [asking for values](../guide/inputs).
 | `options` | array of strings or `{ "value", "label"? }` | — | Choices of a `select`. |
 | `optionsCommand` | string | — | Script whose output lines are the choices of a `select` (run when the form opens): `value` or `value<TAB>text`, `---` a line, `# text` a group title. |
 | `folders` | string | — | With `optionsCommand`: separator of folders in the text; each choice is shown under its folders. |
-| `search` | boolean | more than 10 choices | A search field that filters the choices of a `select` as you type; Enter runs with the first one found. |
+| `search` | boolean | more than 10 choices | The `select` filters its choices as you type (it looks like the other selects until you type or open it). |
 | `optional` | boolean | `false` | Allow an empty value. |
 | `pattern` | string | — | Regular expression the whole value must match. |
 | `remember` | boolean | `true` | Propose the last value used. Passwords are never remembered. |

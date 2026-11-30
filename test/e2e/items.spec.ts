@@ -177,24 +177,39 @@ test('an entry made by the command runs with its value and text; while it runs i
   await launcher.keyboard.press('Escape');
 });
 
-test('the form: a select with a search field, choices by folder; typing filters, arrows move, Enter runs', async () => {
+test('the form: a select that filters as you type; closed it looks like a select; Enter chooses, Enter again runs', async () => {
   const run = hook(`await tc.engine.click('citrix')`);
   const field = launcher.getByTestId('launcher-field-APP');
   await expect(field).toBeVisible({ timeout: 20_000 });
   await field.focus();
+  // closed: the choice, no list
+  await expect(field).toHaveValue('5250 BancoBPM');
   const options = launcher.getByTestId('launcher-field-APP-options');
-  await expect(options).toContainText('5250 BancoBPM');
+  await expect(options).toBeHidden();
+  await shot(launcher, '63-form-search-closed');
+  // the down arrow opens the list, by folder
+  await launcher.keyboard.press('ArrowDown');
   await expect(options).toContainText('PRODUZIONE › SMART WORKING TOOLS');
   await shot(launcher, '63-form-search');
-  await launcher.keyboard.type('citta'); // without the accent
+  // Esc closes the list only (the form stays)
+  await launcher.keyboard.press('Escape');
+  await expect(options).toBeHidden();
+  await expect(launcher.getByTestId('launcher-form')).toBeVisible();
+  // typing takes the place of the choice and filters, accents ignored
+  await launcher.keyboard.type('citta');
+  await expect(field).toHaveValue('citta');
   await expect(launcher.getByTestId('launcher-field-APP-option')).toHaveText(['Città di prova']);
-  await launcher.getByTestId('launcher-field-APP').fill('');
+  await field.fill('');
   await launcher.keyboard.type('oracle');
   await expect(launcher.getByTestId('launcher-field-APP-option')).toHaveText(['Oracle SQL Developer', 'Oracle SQL Developer', 'SQL Plus']);
   await launcher.keyboard.press('ArrowDown');
   await launcher.keyboard.press('ArrowDown');
   await expect(launcher.locator('.lx-opt.selected')).toHaveText('SQL Plus');
   await shot(launcher, '64-form-search-filtered');
+  // Enter chooses and closes the list; Enter again runs
+  await launcher.keyboard.press('Enter');
+  await expect(options).toBeHidden();
+  await expect(field).toHaveValue('SQL Plus');
   await launcher.keyboard.press('Enter');
   await run;
   await expect.poll(() => read('chosen.txt'), { timeout: 20_000 }).toBe('IT TOOLS\\ORACLE\\SQL Plus');
@@ -259,7 +274,8 @@ test('the editor: Entries from a command, with the preview of the list', async (
     await launcher.getByTestId('launcher-field-APP').focus();
     await launcher.keyboard.type('tools');
     await shot(launcher, `66-form-search-${look}`);
-    await launcher.keyboard.press('Escape');
+    await launcher.keyboard.press('Escape'); // closes the list
+    await launcher.keyboard.press('Escape'); // cancels the form
     await run;
   }
 });

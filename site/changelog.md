@@ -2,6 +2,10 @@
 
 Full release notes and downloads are on the [GitHub releases page](https://github.com/CristianoCiuti/traycommand/releases).
 
+## 2.17.3 — the select that filters looks like a select
+
+- The `select` that filters as you type no longer has a search field always in view above its list: closed, it looks like the other selects (the choice and an arrow). A click or <kbd>↓</kbd> opens the list; typing takes the place of the choice shown and filters it; the arrows move; <kbd>Enter</kbd> takes the highlighted choice and closes the list, <kbd>Enter</kbd> again runs; <kbd>Esc</kbd> closes the list without cancelling the form. Only the list scrolls, not the form around it. In the editor the option is now called **Filter as you type**.
+
 ## 2.17.2 — the fields of the editor, tidied up
 
 - **Choices of a select**: one row per choice, with the value and the text shown, a handle to change the order and a button to remove it; <kbd>Enter</kbd> adds the next one (the old text box dropped the new line). **Default** is chosen among the choices. A choice without a value is pointed out.

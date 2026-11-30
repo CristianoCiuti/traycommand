@@ -164,7 +164,7 @@ export function InputsEditor(props: { value: Input[] | undefined; onChange: (v: 
                       </select>
                     )}
                   </Field>
-                  <Field label="Search field" hint="Filters the choices as you type">
+                  <Field label="Filter as you type" hint="The select filters its choices when you type in it">
                     <select
                       class="select"
                       value={input.search === undefined ? 'auto' : input.search ? 'on' : 'off'}

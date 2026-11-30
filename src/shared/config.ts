@@ -60,7 +60,7 @@ export const InputSchema = z
       .optional()
       .describe('Script whose output lines are the choices of a "select" (run when the form opens, with the shell of the action): "value", or "value<TAB>text shown"; "---" = a line between choices, "# text" = a group title.'),
     folders: z.string().min(1).optional().describe('With optionsCommand: separator of folders in the text; each choice is shown under its folders.'),
-    search: z.boolean().optional().describe('A "select" with a search field that filters the choices as you type. Default: only when there are more than 10 choices.'),
+    search: z.boolean().optional().describe('The "select" filters its choices as you type (it looks like the other selects until you type or open it). Default: only when there are more than 10 choices.'),
     optional: z.boolean().optional().describe('Allow an empty value.'),
     pattern: z.string().optional().describe('Regular expression the value must match.'),
     remember: z.boolean().optional().describe('Propose the last value used next time (default true; never for passwords).'),

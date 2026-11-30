@@ -469,75 +469,110 @@ function groupsOf(options: PromptOption[]): { group?: string; choices: Choice[] 
   return out;
 }
 
-/** A "select" with a search field: typing filters the choices, arrows move, Enter runs with the one highlighted. */
+/**
+ * A "select" that filters as you type: closed it looks like the other selects (the choice and an arrow);
+ * a click or the down arrow opens the list, typing replaces the text and filters it, the arrows move,
+ * Enter takes the highlighted choice and closes it (a second Enter runs), Esc closes it without a choice.
+ */
 function SearchSelect(props: { options: PromptOption[]; value: string; onChange: (v: string) => void; name: string; testId: string }) {
-  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState<string>();
+  const [highlight, setHighlight] = useState(props.value);
   const listRef = useRef<HTMLDivElement>(null);
-  const words = fold(query).split(/\s+/).filter(Boolean);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const words = query ? fold(query).split(/\s+/).filter(Boolean) : [];
   const shown = words.length ? props.options.filter((o): o is Choice => isChoice(o) && matches(o, words)) : props.options;
   const choices = shown.filter(isChoice);
+  const selected = props.options.find((o): o is Choice => isChoice(o) && o.value === props.value);
   useLayoutEffect(() => {
-    listRef.current?.querySelector('.lx-opt.selected')?.scrollIntoView({ block: 'nearest' });
-  }, [props.value, query]);
+    if (open) listRef.current?.querySelector('.lx-opt.selected')?.scrollIntoView({ block: 'nearest' });
+  }, [open, highlight, query]);
+  const openList = () => {
+    setHighlight(props.value);
+    setOpen(true);
+  };
+  const close = () => {
+    setOpen(false);
+    setQuery(undefined);
+  };
+  const choose = (value: string) => {
+    props.onChange(value);
+    close();
+  };
   const onInput = (q: string) => {
     setQuery(q);
+    setOpen(true);
     const w = fold(q).split(/\s+/).filter(Boolean);
-    // the first choice found is the one Enter runs; none found: nothing chosen (the form says it is required)
-    const first = props.options.find((o): o is Choice => isChoice(o) && matches(o, w));
-    props.onChange(first?.value ?? '');
+    setHighlight(props.options.find((o): o is Choice => isChoice(o) && matches(o, w))?.value ?? '');
   };
   const onKey = (e: KeyboardEvent) => {
+    // the first letter typed (or Backspace) takes the place of the choice shown: a new search, not added to it
+    if (query === undefined && ((e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) || e.key === 'Backspace')) inputRef.current?.select();
+    if (e.key === 'Enter' || e.key === 'Escape') {
+      if (!open) return; // closed: Enter runs, Esc cancels, as in the other fields
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Enter' && choices.some((o) => o.value === highlight)) choose(highlight);
+      else close();
+      return;
+    }
     const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : e.key === 'PageDown' ? 7 : e.key === 'PageUp' ? -7 : 0;
-    if (!step || !choices.length) return;
+    if (!step) return;
     e.preventDefault();
-    const at = choices.findIndex((o) => o.value === props.value);
-    const next = Math.max(0, Math.min(choices.length - 1, (at < 0 ? -1 : at) + step));
-    props.onChange(choices[next]!.value);
+    if (!open) return openList();
+    if (!choices.length) return;
+    const at = choices.findIndex((o) => o.value === highlight);
+    setHighlight(choices[Math.max(0, Math.min(choices.length - 1, (at < 0 ? -1 : at) + step))]!.value);
   };
   let lastGroup: string | undefined;
   return (
-    <div class="lx-search-select">
+    <div class={`lx-combo${open ? ' open' : ''}`}>
       <input
-        class="lx-input"
-        value={query}
-        placeholder="Type to search…"
+        ref={inputRef}
+        class="lx-input lx-combo-input"
+        value={query ?? selected?.label ?? ''}
+        placeholder={open ? (selected?.label ?? 'Type to search…') : 'Choose…'}
         spellcheck={false}
         autoComplete="off"
         onInput={(e) => onInput((e.currentTarget as HTMLInputElement).value)}
         onKeyDown={onKey}
+        onMouseDown={() => (open ? close() : openList())}
+        onBlur={close}
         data-field={props.name}
         data-testid={props.testId}
         role="combobox"
-        aria-expanded="true"
+        aria-expanded={open}
       />
-      <div class="lx-options" role="listbox" ref={listRef} data-testid={`${props.testId}-options`}>
-        {shown.map((o) => {
-          if (!isChoice(o)) {
-            lastGroup = undefined;
-            return <div class="lx-opt-sep" />;
-          }
-          const head = o.group && o.group !== lastGroup ? <div class="lx-opt-group">{o.group}</div> : null;
-          lastGroup = o.group;
-          return (
-            <>
-              {head}
-              <div
-                class={`lx-opt${o.value === props.value ? ' selected' : ''}${o.group ? ' grouped' : ''}`}
-                role="option"
-                aria-selected={o.value === props.value}
-                onMouseDown={(e) => {
-                  e.preventDefault(); // the search field keeps the focus
-                  props.onChange(o.value);
-                }}
-                data-testid={`${props.testId}-option`}
-              >
-                {o.label}
-              </div>
-            </>
-          );
-        })}
-        {!choices.length && <div class="lx-opt-empty">Nothing found</div>}
-      </div>
+      {open && (
+        <div class="lx-options" role="listbox" ref={listRef} data-testid={`${props.testId}-options`}>
+          {shown.map((o) => {
+            if (!isChoice(o)) {
+              lastGroup = undefined;
+              return <div class="lx-opt-sep" />;
+            }
+            const head = o.group && o.group !== lastGroup ? <div class="lx-opt-group">{o.group}</div> : null;
+            lastGroup = o.group;
+            return (
+              <>
+                {head}
+                <div
+                  class={`lx-opt${o.value === highlight ? ' selected' : ''}${o.group ? ' grouped' : ''}`}
+                  role="option"
+                  aria-selected={o.value === highlight}
+                  onMouseDown={(e) => {
+                    e.preventDefault(); // the field keeps the focus
+                    choose(o.value);
+                  }}
+                  data-testid={`${props.testId}-option`}
+                >
+                  {o.label}
+                </div>
+              </>
+            );
+          })}
+          {!choices.length && <div class="lx-opt-empty">Nothing found</div>}
+        </div>
+      )}
     </div>
   );
 }

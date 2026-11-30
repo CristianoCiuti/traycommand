@@ -171,7 +171,7 @@ kbd::after { content: ']' / ''; color: var(--text-3); font-weight: 400; }
   border-radius: 0; padding: 0 10px; outline: none; user-select: text; caret-color: var(--accent);
 }
 .lx-input:hover { border-color: var(--text-3); }
-select.lx-input { padding: 0 26px 0 10px; cursor: pointer; appearance: none;
+select.lx-input, .lx-input.lx-combo-input { padding: 0 26px 0 10px; cursor: pointer; appearance: none;
   background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%), linear-gradient(135deg, var(--accent) 50%, transparent 50%);
   background-position: right 13px center, right 8px center; background-size: 5px 5px; background-repeat: no-repeat; }
 select.lx-input option { background: var(--panel); color: var(--text); }
@@ -233,3 +233,11 @@ select.lx-input option { background: var(--panel); color: var(--text); }
 .lx-opt-group { padding: 8px 10px 3px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
 .lx-opt-sep { height: 1px; margin: 4px 6px; background: var(--border-strong); }
 .lx-opt-empty { padding: 8px 10px; color: var(--text-3); }
+
+/* the select that filters as you type: the text is written, the list opens under it */
+.lx-combo { display: flex; flex-direction: column; gap: 4px; }
+.lx-input.lx-combo-input { cursor: text; }
+
+/* an open list of a select: room for it, so that only the list scrolls (not the whole form too) */
+.lx-fields:has(.lx-combo.open) { max-height: 400px; }
+.lx-combo .lx-options { max-height: 200px; }

@@ -218,6 +218,10 @@ a:hover { text-decoration: underline; }
   transition: box-shadow 0.12s;
 }
 .textarea { --c2: 0px; }
+/* one height for every one-line field (text, number, time, select) and for a button that sits beside one */
+.input, .select { height: 32px; padding-top: 0; padding-bottom: 0; }
+.btn.field-h { height: 32px; }
+.btn.icon.field-h { width: 32px; padding: 0; }
 .input:hover, .select:hover, .textarea:hover { --edge: color-mix(in srgb, var(--accent) 45%, var(--border-strong)); }
 .input:focus, .select:focus, .textarea:focus { --edge: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), inset 0 0 14px rgb(0 229 255 / 0.10); }
 .input::placeholder, .textarea::placeholder { color: var(--text-3); }
@@ -689,12 +693,15 @@ input[type='checkbox']:disabled { opacity: 0.45; cursor: default; }
 .schedule.off { opacity: 0.6; box-shadow: inset 2px 0 0 var(--border-strong); }
 .schedule-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .schedule-head .inline { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.days { display: inline-flex; overflow: hidden; --c: var(--cut-xs); --edge: var(--border-strong); }
-.day { border: 0; border-left: 1px solid var(--border); background: transparent; color: var(--text-2); font: 600 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 8px; cursor: pointer; }
+.days { display: inline-flex; height: 32px; overflow: hidden; --c: var(--cut-xs); --edge: var(--border-strong); }
+.day { border: 0; border-left: 1px solid var(--border); background: transparent; color: var(--text-2); font: 600 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 0 8px; cursor: pointer; }
+/* the all / any switch of Enabled when sits among small chips, not beside a field: smaller */
+.cond-head .days { height: 26px; }
 .day:first-child { border-left: 0; }
 .day:hover { color: var(--accent); background: var(--accent-soft); }
 .day.on { background: var(--accent-fill); color: var(--accent-text); font-weight: 700; border-left-color: color-mix(in srgb, var(--accent-text) 25%, var(--accent-fill)); }
 .day:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.day.on:focus-visible { outline-color: var(--accent-text); }
 .window-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; min-height: 30px; }
 .window-row .inline { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 /* sub sections of a schedule: dashed rule with a cyan lead-in */

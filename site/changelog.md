@@ -2,6 +2,11 @@
 
 Full release notes and downloads are on the [GitHub releases page](https://github.com/CristianoCiuti/traycommand/releases).
 
+## 2.18.1 — fields of one height
+
+- **Days of the week** (and the events of a folder watch): one bar rounded only at its two ends in *Aurora*, where the chosen days make one band with one gradient; every day as wide as the others in *Aurora* and *Brutal*; as tall as the fields next to it in every look. The keyboard focus on a chosen day can be seen in *Brutal* and *Neon* dark.
+- **One height for the fields**: text, number, time and select fields are all 32 px tall in every look (a select was taller than a text field, a time field taller still in *Brutal* and *Neon*). The buttons next to a field are as tall as it: the folder of a watch, the icon of an entry, **Log folder** in Activity.
+
 ## 2.18.0 — an editor easier to find your way in
 
 - **A bar over the entry**, always in view while it scrolls, in the style of each look: the head of the entry (the menus that hold it, icon, name, id, state, *Visible*, *Enabled*, duplicate and delete), which shrinks to one row once you scroll and grows back at the top, and a chip for each part in use of the entry (*Click*, *State*, *Shortcut*, *Schedule (4)*, *Menu (3)*…). The chip of the card you are looking at lights up; a click opens that card and brings it up.

@@ -104,11 +104,14 @@ test('pictures of every card', async () => {
     };
     // every card open (an entry opens with its first card in use only)
     const openAll = async () => {
-      for (const c of await page.locator('section.card[data-open="false"]').all()) await c.locator('.card-chev').click();
+      // in the page: a list of locators would go stale as each card opens
+      await page.evaluate(() => document.querySelectorAll<HTMLElement>('section.card[data-open="false"] .card-chev').forEach((b) => b.click()));
+      await page.waitForTimeout(200);
     };
     const openOptions = async () => {
       await openAll();
-      for (const b of await page.getByRole('button', { name: /^Options/ }).all()) if ((await b.getAttribute('aria-expanded')) !== 'true') await b.click().catch(() => undefined);
+      await page.evaluate(() => document.querySelectorAll<HTMLElement>('button[aria-expanded="false"]').forEach((b) => { if (/^Options/.test(b.textContent ?? '')) b.click(); }));
+      await page.waitForTimeout(200);
     };
 
     await page.getByTestId('tab-trays').click();

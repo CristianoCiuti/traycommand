@@ -143,6 +143,10 @@ a:hover { text-decoration-style: solid; }
   width: 100%; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);
   border-radius: 0; padding: 6px 10px; outline: none; caret-color: var(--accent); box-shadow: none;
 }
+/* one height for every one-line field (text, number, time, select) and for a button that sits beside one */
+.input, .select { height: 32px; padding-top: 0; padding-bottom: 0; }
+.btn.field-h { height: 32px; }
+.btn.icon.field-h { width: 32px; padding: 0; }
 .input:hover, .select:hover, .textarea:hover { border-color: var(--text-3); }
 .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--halo); }
 .input:disabled, .select:disabled, .textarea:disabled { opacity: 0.55; border-style: dashed; cursor: default; }
@@ -571,11 +575,13 @@ input[type='time']::-webkit-calendar-picker-indicator:hover { background: var(--
 .schedule-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .schedule-head .inline { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 /* segmented days / events: a row of bracket-less cells, ON cells are solid blocks */
-.days { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 0; overflow: hidden; background: var(--panel); }
+.days { display: inline-flex; height: 32px; border: 1px solid var(--border-strong); border-radius: 0; overflow: hidden; background: var(--panel); }
 .day {
   border: 0; border-left: 1px solid var(--border); background: transparent; color: var(--text-2); border-radius: 0;
-  font-size: 12px; font-weight: 700; letter-spacing: 0.02em; padding: 4px 7px; cursor: pointer;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.02em; padding: 0 7px; cursor: pointer;
 }
+/* the all / any switch of Enabled when sits among small chips, not beside a field: smaller */
+.cond-head .days { height: 28px; }
 .day:first-child { border-left: 0; }
 .day:hover { color: var(--accent); background: var(--panel-2); }
 .day.on { background: var(--accent); color: var(--accent-text); text-shadow: none; }

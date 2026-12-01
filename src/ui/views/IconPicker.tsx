@@ -22,7 +22,7 @@ export function IconPicker(props: { value?: string; onChange: (v: string | undef
   }
   return (
     <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-      <button class="btn sm" style={{ flex: 1, justifyContent: 'flex-start', overflow: 'hidden' }} onClick={async () => {
+      <button class="btn sm field-h" style={{ flex: 1, justifyContent: 'flex-start', overflow: 'hidden' }} onClick={async () => {
         const v = await pick(props.value);
         if (v) props.onChange(v);
       }}>
@@ -30,7 +30,7 @@ export function IconPicker(props: { value?: string; onChange: (v: string | undef
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{props.value ?? 'Choose…'}</span>
       </button>
       {props.value && (
-        <button class="btn sm icon ghost" onClick={() => props.onChange(undefined)} aria-label="Remove icon">
+        <button class="btn sm icon ghost field-h" onClick={() => props.onChange(undefined)} aria-label="Remove icon">
           <X size={14} />
         </button>
       )}

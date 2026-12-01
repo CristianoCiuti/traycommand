@@ -125,9 +125,13 @@ option { background: var(--panel); color: var(--text); font-weight: 500; }
 /* ---------- fields ---------- */
 .input, .select, .textarea {
   width: 100%; border: var(--bw) solid var(--ink); background-color: var(--panel); color: var(--text);
-  border-radius: var(--radius-sm); padding: 5px 10px; outline: none; min-height: 32px;
+  border-radius: var(--radius-sm); padding: 5px 10px; outline: none;
   transition: box-shadow 0.08s;
 }
+/* one height for every one-line field (text, number, time, select) and for a button that sits beside one */
+.input, .select { height: 32px; padding-top: 0; padding-bottom: 0; }
+.btn.field-h { height: 32px; border-width: var(--bw); }
+.btn.icon.field-h { width: 32px; padding: 0; }
 .input::placeholder, .textarea::placeholder { color: var(--text-3); opacity: 1; }
 .input:hover:not(:focus):not(:disabled), .select:hover:not(:focus):not(:disabled), .textarea:hover:not(:focus):not(:disabled) { box-shadow: var(--shadow-sm); }
 .input:focus, .select:focus, .textarea:focus { border-color: var(--ink); box-shadow: 3px 3px 0 var(--blue); }
@@ -556,13 +560,15 @@ input::-webkit-datetime-edit-year-field:focus { background: var(--yellow); color
 .days { display: inline-flex; border: var(--bw) solid var(--ink); border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--shadow-sm); }
 .day {
   border: 0; border-left: var(--bw-sm) solid var(--ink); background: var(--panel); color: var(--text-2);
-  font-size: 12.5px; font-weight: 700; padding: 4px 10px; cursor: pointer; min-height: 28px;
+  font-size: 12.5px; font-weight: 700; padding: 4px 8px; cursor: pointer; min-height: 28px; min-width: 46px;
 }
 .day:first-child { border-left: 0; }
 .day:hover { background: var(--panel-2); color: var(--text); }
 .day.on { background: var(--yellow); color: var(--on-color); }
 .day:active { background: var(--orange); color: var(--on-color); }
 .day:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+/* on yellow the focus yellow of the dark scheme would vanish: blue in both */
+.day.on:focus-visible { outline-color: var(--blue); }
 .window-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; min-height: 30px; }
 .window-row .inline { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .watch { display: flex; flex-direction: column; gap: 10px; padding: 12px 0 2px; border-top: var(--bw-sm) dashed var(--ink); }

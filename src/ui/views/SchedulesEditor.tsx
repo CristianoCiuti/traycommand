@@ -98,10 +98,10 @@ function Summary(props: { schedule: Schedule; watch?: WatchStatus }) {
 function DayButtons(props: { days: number[]; onChange: (days: number[]) => void; testId?: string }) {
   return (
     <span class="days" role="group" aria-label="Days" data-testid={props.testId}>
-      {DAYS.map((d) => {
+      {DAYS.map((d, i) => {
         const on = props.days.includes(d.n);
         return (
-          <button class={`day${on ? ' on' : ''}`} aria-pressed={on} onClick={() => props.onChange(on ? props.days.filter((x) => x !== d.n) : [...props.days, d.n])}>
+          <button class={`day${on ? ' on' : ''}`} style={{ '--i': i, '--n': DAYS.length }} aria-pressed={on} onClick={() => props.onChange(on ? props.days.filter((x) => x !== d.n) : [...props.days, d.n])}>
             {d.s}
           </button>
         );
@@ -171,7 +171,7 @@ function WatchEditor(props: { w: Watch; onChange: (w: Watch) => void; i: number 
               testId={`watch-path-${props.i}`}
             />
             <button
-              class="btn sm"
+              class="btn sm icon field-h"
               onClick={async () => {
                 const dir = await api.pickFile({ title: 'Folder to watch', directory: true, defaultPath: w.path || undefined });
                 if (dir) set({ path: dir });
@@ -201,11 +201,12 @@ function WatchEditor(props: { w: Watch; onChange: (w: Watch) => void; i: number 
         <span class="inline">
           <span class="hint">Run when a file is</span>
           <span class="days" role="group" aria-label="Events" data-testid={`watch-events-${props.i}`}>
-            {FILE_EVENTS.map((x) => {
+            {FILE_EVENTS.map((x, i) => {
               const on = events.includes(x.e);
               return (
                 <button
                   class={`day${on ? ' on' : ''}`}
+                  style={{ '--i': i, '--n': FILE_EVENTS.length }}
                   aria-pressed={on}
                   onClick={() => {
                     const next = toggleEvent(events, x.e);

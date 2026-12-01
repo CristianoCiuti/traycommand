@@ -33,7 +33,7 @@ export function LogsView() {
               <option value="errors">Errors only</option>
             </select>
             {info.value && (
-              <button class="btn" onClick={() => api.openPath(`${info.value!.dataDir}/logs`)}>
+              <button class="btn field-h" onClick={() => api.openPath(`${info.value!.dataDir}/logs`)}>
                 <FolderOpen size={14} /> Log folder
               </button>
             )}

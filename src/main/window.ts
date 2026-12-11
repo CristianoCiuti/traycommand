@@ -122,8 +122,12 @@ function createWindow(state: AppStateStore, route?: string, dev?: string) {
     backgroundColor: c.bg,
     icon: appIconFile(lookStyle),
     autoHideMenuBar: true,
-    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'hidden',
-    ...(process.platform === 'darwin' ? {} : { titleBarOverlay: { color: c.bg, symbolColor: c.fg, height: 44 } }),
+    titleBarStyle: 'hidden',
+    // The page's title bar is 44 px tall in every look: the macOS buttons are placed in its middle
+    // (Electron centres them in a band of their own height plus twice y).
+    ...(process.platform === 'darwin'
+      ? { trafficLightPosition: { x: 16, y: 15 } }
+      : { titleBarOverlay: { color: c.bg, symbolColor: c.fg, height: 44 } }),
     webPreferences: {
       preload: path.join(__dirname, '..', 'preload', 'preload.cjs'),
       contextIsolation: true,

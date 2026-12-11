@@ -1,0 +1,39 @@
+name: macOS window
+
+# The native window buttons of macOS in the middle of the title bar, and the title bar moving the window.
+# GitHub's macOS runners are scarce: run by hand (or on fix/mac-* branches), not on every push.
+on:
+  push:
+    branches: ['fix/mac-*']
+  workflow_dispatch:
+
+concurrency:
+  group: mac-window-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  window:
+    name: Window (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: brew install cliclick
+      - run: npm ci
+      - run: npm run build
+      - name: Window buttons and title bar
+        run: npx playwright test test/e2e/mac-window.spec.ts
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mac-window-${{ matrix.os }}
+          path: test-results/
+          if-no-files-found: ignore

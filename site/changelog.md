@@ -2,6 +2,10 @@
 
 Full release notes and downloads are on the [GitHub releases page](https://github.com/CristianoCiuti/traycommand/releases).
 
+## 2.18.2 — the window buttons of macOS in line
+
+- **macOS**: the close, minimise and zoom buttons of the editor sit in the middle of its title bar, in line with the logo and the tabs, in every look (they were 4 px too high). Dragging the title bar, a double click on it and dragging it to the top of the screen work as before.
+
 ## 2.18.1 — fields of one height
 
 - **Days of the week** (and the events of a folder watch): one bar rounded only at its two ends in *Aurora*, where the chosen days make one band with one gradient; every day as wide as the others in *Aurora* and *Brutal*; as tall as the fields next to it in every look. The keyboard focus on a chosen day can be seen in *Brutal* and *Neon* dark.
